@@ -480,6 +480,10 @@
    MOBILE BOTTOM NAV
    ═══════════════════════════════════════════════════ */
 
+/* Skrivena iznad 768px — na desktopu tu ulogu ima bočna traka.
+   Stavke (.bottomNavItem i dalje) su pisane za TAMNU podlogu bočne trake
+   (rgba(255,255,255,…) + --sb-accent), pa kontejner MORA uzeti --sb-bg;
+   sa --c-surface bi bilo bijelo na bijelom u svijetloj temi. */
 .bottomNav { display: none; }
 
 /* ── Tablet: hub header kompresija (sidebar još vidljiv) ── */
@@ -494,8 +498,31 @@
 @media (max-width: 768px) {
   .layout { grid-template-columns: 1fr; }
   .sidebar { display: none; }
-  .mainWrap { padding-bottom: 0; }
   .main { min-height: calc(100vh - var(--topbar-h)); }
+
+  /* ── Prostor ispod fiksne donje trake (K2) ──
+     Bez ovoga traka trajno pokriva posljednji red svake liste. Vrijedi za oba
+     grananja layouta: .mainWrap (stranica modula) i .hubLayout (kontrolna tabla).
+     safe-area-inset = iPhone home indikator; app se instalira kao PWA pa nije teorijsko. */
+  .mainWrap,
+  .hubLayout {
+    padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bottomNav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    /* Iznad sadržaja i sticky topbara (z-index 10), ISPOD mobilne fioke (500) —
+       fioka mora prekriti traku, inače „Više" otvori meni koji traka siječe. */
+    z-index: 400;
+    height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--sb-bg);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
   .topbar {
     padding: 0 12px;
     background: var(--sb-bg, var(--c-text)) !important;
@@ -506,6 +533,16 @@
   }
   .bottomNavItem {
     flex: 1;
+    /* Peta stavka („Više") je <button>, ostale su <a> — resetuj dugme da oba
+       izgledaju isto. `border: none` MORA prije `border-top`, inače ga gazi. */
+    background: none;
+    border: none;
+    font: inherit;
+    cursor: pointer;
+    /* Bez min-width:0 flex-item se ne skuplja ispod sadržaja pa duža labela
+       („Domaćinstvo") razvuče traku umjesto da se skrati. */
+    min-width: 0;
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -517,6 +554,25 @@
     padding: 8px 4px 6px;
     transition: color 0.12s;
   }
+  /* Značka (nove narudžbe, sobe za čišćenje…) — isti izvor kao .navBadge u
+     bočnoj traci, samo pozicioniran uz ikonu umjesto na kraj reda. */
+  .bottomNavBadge {
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    margin-left: 4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--c-danger);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
   .bottomNavItem:hover { color: rgba(255,255,255,0.7); }
   .bottomNavItemActive {
     color: var(--sb-accent) !important;
@@ -524,7 +580,14 @@
     background: var(--sb-accent-bg);
   }
   .bottomNavIcon { font-size: 20px; line-height: 1; }
-  .bottomNavLabel { font-size: 10px; font-weight: 500; white-space: nowrap; }
+  .bottomNavLabel {
+    font-size: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .hubHeader { padding: 0 12px; gap: 6px; }
   .hubLogoutBtn { padding: 4px 8px; font-size: 11px; }
 }

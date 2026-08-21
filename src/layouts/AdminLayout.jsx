@@ -359,14 +359,35 @@ export const MODULES = [
   },
 ]
 
-const BOTTOM_NAV = [
-  { path: '/admin',          labelKey: 'navHome',  icon: '⊞', exact: true },
-  { path: '/admin/orders',   labelKey: 'navOrders', icon: '🧾', perm: 'view_orders' },
-  { path: '/admin/waiter',   labelKey: 'navWaiterReq', icon: '🔔', perm: 'view_waiter_req' },
-  { path: '/admin/kitchen',  labelKey: 'navKitchen',  icon: '🧑‍🍳', perm: 'view_kitchen_orders' },
-  { path: '/admin/tables',   labelKey: 'modTables',  icon: '🪑', perm: 'view_tables' },
-  { path: '/admin/settings', labelKey: 'modSettings', icon: '⚙️' },
+// ── Donja traka (samo mobilni, ≤768px) ────────────────────────────────────────
+// Zamjenjuje povratak na hub kao jedini način prelaza između modula. Traka NIJE
+// fiksna lista: sastavlja se iz aktivnih vertikala, addona i permisija tenanta,
+// istim gejtovanjem kao kartice na hubu (ControlPanel) — restoran bez hotela
+// nikad ne vidi Front Desk.
+//
+// Najviše 5 mjesta: Početna + do 3 operacije + „Više". Na 375px šest ikona daje
+// 62px po stavci i duže labele se lome — zato tvrdi limit, ne „koliko stane".
+const BOTTOM_NAV_OPS = [
+  { path: '/admin/orders',             labelKey: 'navOrders',       icon: '🧾',   vertical: 'restaurant', perm: 'view_orders' },
+  { path: '/admin/hotel/frontdesk',    labelKey: 'navFrontDesk',    icon: '🛎️',  vertical: 'hotel',      addon: 'hotel_core' },
+  { path: '/admin/hotel/housekeeping', labelKey: 'navHousekeeping', icon: '🧹',   vertical: 'hotel',      addon: 'hotel_core' },
+  { path: '/admin/waiter',             labelKey: 'navWaiterReq',    icon: '🔔',   vertical: 'restaurant', perm: 'view_waiter_req' },
+  { path: '/admin/kitchen',            labelKey: 'navKitchen',      icon: '🧑‍🍳', vertical: 'restaurant', perm: 'view_kitchen_orders' },
+  { path: '/admin/rental/bookings',    labelKey: 'rbTitle',         icon: '🧾',   vertical: 'rental',     addon: 'rental_core' },
+  { path: '/admin/spa/calendar',       labelKey: 'navCalendar',     icon: '📅',   addon: 'spa_wellness' },
+  { path: '/admin/tables/view',        labelKey: 'navTablesView',   icon: '🪑',   vertical: 'restaurant', perm: 'view_tables' },
 ]
+
+// Prva 3 kandidata koja prođu gejtove. Redoslijed u BOTTOM_NAV_OPS JESTE prioritet
+// — namjerno fiksan po tenantu, a ne „najčešće korišćeno": traka se uči napamet,
+// pa je predvidljivost vrednija od pogađanja namjere.
+export function buildBottomNavOps({ hasVertical, hasAddon, canAccess }) {
+  return BOTTOM_NAV_OPS.filter(op =>
+    (!op.vertical || hasVertical(op.vertical)) &&
+    (!op.addon || hasAddon(op.addon)) &&
+    canAccess(op.perm),
+  ).slice(0, 3)
+}
 
 export default function AdminLayout({ children }) {
   const { t } = useTranslation('admin')
@@ -422,6 +443,10 @@ export default function AdminLayout({ children }) {
 
   const canAccess = (perm) => !perm || isOwner() || isSuperAdmin() || hasPermission(perm)
 
+  // Filter nad 8 kandidata — bez useMemo namjerno: jeftinije je od poređenja
+  // zavisnosti, a gejt funkcije se ionako prave iznova na svaki render.
+  const bottomNavOps = buildBottomNavOps({ hasVertical, hasAddon, canAccess })
+
   const restName = restaurant?.name || t('adminFallback')
   const restRole = isSuperAdmin() ? t('modSuperadmin') : isOwner() ? t('roleOwner') : t('roleStaff')
 
@@ -456,6 +481,49 @@ export default function AdminLayout({ children }) {
       </div>
     )
   }
+
+  // Donja traka — renderuje se u OBA grananja (hub i modul); CSS je krije iznad 768px.
+  // `withMore`: na hubu nema „Više" jer je hub već spisak svih modula. Kad stigne
+  // ModuleSwitcher (K3), i hub dobija peto mjesto pa se grananje briše.
+  const renderBottomNav = (withMore = true) => (
+    <nav className={styles.bottomNav} aria-label={t('navMore')}>
+      <Link
+        to="/admin"
+        className={`${styles.bottomNavItem} ${isActive('/admin', true) ? styles.bottomNavItemActive : ''}`}
+      >
+        <span className={styles.bottomNavIcon}>⊞</span>
+        <span className={styles.bottomNavLabel}>{t('navHome')}</span>
+      </Link>
+
+      {bottomNavOps.map(op => {
+        const badge = badges[op.path] || 0
+        return (
+          <Link
+            key={op.path}
+            to={op.path}
+            className={`${styles.bottomNavItem} ${isActive(op.path) ? styles.bottomNavItemActive : ''}`}
+          >
+            <span className={styles.bottomNavIcon}>{op.icon}</span>
+            <span className={styles.bottomNavLabel}>{t(op.labelKey)}</span>
+            {badge > 0 && (
+              <span className={styles.bottomNavBadge}>{badge > 9 ? '9+' : badge}</span>
+            )}
+          </Link>
+        )
+      })}
+
+      {withMore && (
+        <button
+          type="button"
+          className={`${styles.bottomNavItem} ${mobileMenuOpen ? styles.bottomNavItemActive : ''}`}
+          onClick={() => setMobileMenuOpen(true)}
+        >
+          <span className={styles.bottomNavIcon}>☰</span>
+          <span className={styles.bottomNavLabel}>{t('navMore')}</span>
+        </button>
+      )}
+    </nav>
+  )
 
   if (isHub) {
     return (
@@ -493,6 +561,7 @@ export default function AdminLayout({ children }) {
         <footer className={styles.hubFooter}>
           <a href="/" className={styles.hubBrand}>rest.by<span className={styles.green}>.me</span></a>
         </footer>
+        {renderBottomNav(false)}
       </div>
     )
   }
@@ -702,7 +771,7 @@ export default function AdminLayout({ children }) {
         </div>
       )}
 
-
+      {renderBottomNav()}
     </div>
   )
 }
