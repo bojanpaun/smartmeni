@@ -592,6 +592,66 @@
   .hubLogoutBtn { padding: 4px 8px; font-size: 11px; }
 }
 
+/* ── K5: sklopiva podešavanja u mobilnoj fioci ──
+   Klase se koriste SAMO u fioci (mobilni), pa nisu u media queryju — fioka iznad
+   768px ne postoji. Boje su iz palete bočne trake, kao i ostatak fioke. */
+.drawerSetup {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawerSetupToggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  color: var(--sb-text);
+  text-align: left;
+}
+.drawerSetupToggle:hover { background: rgba(255, 255, 255, 0.05); color: var(--sb-text-hover); }
+
+.drawerSetupLabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Broj skrivenih stavki — sklopljena sekcija inače ne odaje koliko krije. */
+.drawerSetupCount {
+  flex-shrink: 0;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.drawerSetupChevron {
+  flex-shrink: 0;
+  font-size: 11px;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+.drawerSetupChevronOpen { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .drawerSetupChevron { transition: none; }
+}
+
 /* ── Admin divider u sidebaru ── */
 .sbAdminDivider {
   display: flex; align-items: center; gap: 8px;

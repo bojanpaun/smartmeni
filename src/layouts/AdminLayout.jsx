@@ -1,6 +1,6 @@
 // ▶ Zamijeniti: src/layouts/AdminLayout.jsx
 
-import { useState, useEffect, createContext, useContext } from 'react'
+import { useState, useEffect, useRef, createContext, useContext } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { usePlatform } from '../context/PlatformContext'
@@ -462,6 +462,21 @@ export default function AdminLayout({ children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [switcherOpen, setSwitcherOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  // K5 — sklopiva sekcija podešavanja u fioci. Kreće zatvorena; ostaje kako je
+  // korisnik ostavio dok je ljuska montirana (ko podešava, obično podešava više stvari).
+  const [setupOpen, setSetupOpen] = useState(false)
+  const setupRef = useRef(null)
+
+  // Fioka je viša od ekrana (hotel: 7 operacija + 7 podešavanja), pa sekcija koja
+  // se otvara na dnu izlazi ispod pregiba — dodir na „otvori" izgleda kao da se
+  // ništa nije desilo. Zato se otvorena sekcija dovuče na vrh vidljivog dijela.
+  useEffect(() => {
+    if (!setupOpen) return
+    setupRef.current?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    })
+  }, [setupOpen])
 
   const isHub = location.pathname === '/admin'
 
@@ -543,14 +558,16 @@ export default function AdminLayout({ children }) {
   const restName = restaurant?.name || t('adminFallback')
   const restRole = isSuperAdmin() ? t('modSuperadmin') : isOwner() ? t('roleOwner') : t('roleStaff')
 
-  const renderSegment = (segment, forceExpanded = false, onLinkClick = null) => {
+  const visibleLinksOf = (segment) => segment ? segment.links.filter(l => canAccess(l.perm)) : []
+
+  const renderSegment = (segment, forceExpanded = false, onLinkClick = null, hideTitle = false) => {
     if (!segment) return null
-    const visibleLinks = segment.links.filter(l => canAccess(l.perm))
+    const visibleLinks = visibleLinksOf(segment)
     if (!visibleLinks.length) return null
     const expanded = forceExpanded || !collapsed
     return (
       <div className={styles.navSegment}>
-        {expanded && (
+        {expanded && !hideTitle && (
           <div className={styles.navSegmentTitle}>{t(segment.labelKey)}</div>
         )}
         {visibleLinks.map((link, i) => {
@@ -571,6 +588,39 @@ export default function AdminLayout({ children }) {
             </Link>
           )
         })}
+      </div>
+    )
+  }
+
+  // K5 — podešavanja u fioci nemaju istu težinu kao operacije. Operacije stoje
+  // otvorene na vrhu, podešavanja se sklapaju: modul poput hotela ima 7 operativnih
+  // i 7 administrativnih linkova, pa je pola fioke bilo ono što se dira jednom.
+  //
+  // Sklapa se SAMO ako modul uopšte ima operacija. Zalihe, Gosti i Analitika nemaju
+  // interactive segment — tamo su podešavanja jedini sadržaj, pa bi sklopljena
+  // sekcija ostavila praznu fioku sa jednim dugmetom.
+  const renderDrawerSetup = (segment, onLinkClick) => {
+    const links = visibleLinksOf(segment)
+    if (!links.length) return null
+
+    const hasOps = visibleLinksOf(activeModule?.interactive).length > 0
+    if (!hasOps) return renderSegment(segment, true, onLinkClick)
+
+    return (
+      <div className={styles.drawerSetup} ref={setupRef}>
+        <button
+          type="button"
+          className={styles.drawerSetupToggle}
+          onClick={() => setSetupOpen(o => !o)}
+          aria-expanded={setupOpen}
+        >
+          <span className={styles.navIcon}>⚙️</span>
+          <span className={styles.drawerSetupLabel}>{t(segment.labelKey)}</span>
+          {/* Broj stavki: da se vidi šta je unutra i bez otvaranja. */}
+          <span className={styles.drawerSetupCount}>{links.length}</span>
+          <span className={`${styles.drawerSetupChevron} ${setupOpen ? styles.drawerSetupChevronOpen : ''}`} aria-hidden="true">▾</span>
+        </button>
+        {setupOpen && renderSegment(segment, true, onLinkClick, true)}
       </div>
     )
   }
@@ -849,7 +899,7 @@ export default function AdminLayout({ children }) {
                   <div className={styles.navDivider} />
                 </>
               )}
-              {renderSegment(activeModule?.admin, true, () => setMobileMenuOpen(false))}
+              {renderDrawerSetup(activeModule?.admin, () => setMobileMenuOpen(false))}
 
               {activeModule && !activeModule.noHelp && (
                 <>
