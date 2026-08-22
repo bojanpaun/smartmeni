@@ -151,7 +151,8 @@
         "Kat görevlisi şuna ihtiyaç duyar: temizlik görevleri — yönetime erişim olmadan",
         "Resepsiyon şuna ihtiyaç duyar: otel front desk, rezervasyonlar, folio",
         "Bir müdür operasyonel işlevlerin yanı sıra İK ve analitiğe sahip olabilir",
-        "Personel portalı bağlantısı ve QR kodu kontrol panelinde („Personel portalı“ kartı) ve Personel → Personel portalı altında bulunur"
+        "Personel portalı bağlantısı ve QR kodu kontrol panelinde („Personel portalı“ kartı) ve Personel → Personel portalı altında bulunur",
+        "Bazı izinler bilerek HİÇBİR rol şablonunda yer almaz — örneğin \"Otel ayarları\" (fiyat planları, online rezervasyon, tahsilat, site). Şablonlar bunları vermez çünkü paraya ve tesisin dışarıya görünümüne dokunurlar; sahibi bunları gerçekten ihtiyacı olan role bilinçli olarak vermelidir."
       ]
     },
     "tables": {
@@ -610,7 +611,8 @@
         "Herkese açık otel web sayfası (restby.me/slug/hotel) Otel → Otel web sitesi bölümünde düzenlenir",
         "Rezervasyonlar, Kat hizmetleri ve Gelir yönetimi sayfaları mobil uyumludur — mobil cihazlarda tablolar yerine kartlar",
         "Hızlı ilk kurulum için kontrol panelindeki „📋 Kılavuz: Otel\"i kullanın (Otel başlığının yanında) — sizi oda tipi, odalar ve rezervasyon süresi boyunca yönlendirir",
-        "Çevrimiçi misafir ödemeleri (rezervasyon/folio) Otel → Ödemeler bölümünde kurulur (Karadağ için Monri, test için Stripe)"
+        "Çevrimiçi misafir ödemeleri (rezervasyon/folio) Otel → Ödemeler bölümünde kurulur (Karadağ için Monri, test için Stripe)",
+        "Otel ekranları artık rol izinlerine bağlıdır: modül \"Odaları gör\" ister; Fiyat planları, Online rezervasyon, Ödemeler ve Otel sitesi ise \"Otel ayarları\" ister — bu izin HİÇBİR rol şablonunda yoktur, dolayısıyla varsayılan olarak yalnızca sahibinde bulunur. Resepsiyon bir ekranı göremiyorsa, izni Personel → Roller altından verin."
       ]
     },
     "spa": {
@@ -712,7 +714,8 @@
         "Misafir menüsündeki spa bağlantısı görünürlüğü Menü ayarları → Görünürlük bölümünde ayarlanır",
         "Bir terapistin terapist listesinde görünmesi için İK modülünde çalışan olması gerekir",
         "Herkese açık spa sayfası herkese görünür — otel rezervasyonu gerekmez",
-        "Perakende ürünler misafir folio’sundan satılır (🛍️ Ürün sat); stok otomatik olarak takip edilir"
+        "Perakende ürünler misafir folio’sundan satılır (🛍️ Ürün sat); stok otomatik olarak takip edilir",
+        "Spa ekranları rol izinlerine bağlıdır: modül \"Randevuları gör\", tedavi kataloğu \"Tedavileri gör\" ister; Kabinler, Retail, Paketler ve Ayarlar \"Tedavileri yönet\" ister. Spa analitiği \"Spa analitiğini gör\" ister. Terapist bir ekranı göremiyorsa rolünü Personel → Roller altından kontrol edin."
       ]
     },
     "settings": {

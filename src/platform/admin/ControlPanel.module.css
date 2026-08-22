@@ -324,6 +324,10 @@
 .opIcon { font-size: 20px; line-height: 1; flex-shrink: 0; }
 
 .opLabel {
+  /* min-width:0 je OBAVEZAN: bez njega se flex stavka ne skuplja ispod svog
+     sadržaja, pa duga labela ("Upravljanje prihodima") gura red u širinu
+     umjesto da se skrati. Isti razlog kao kod .bottomNavItem u ljusci. */
+  min-width: 0;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.2;
@@ -333,6 +337,12 @@
    ravna lista ne da čitati. Gura se udesno da labele ostanu poravnate. */
 .opModule {
   margin-left: auto;
+  /* Kontekst smije da se skrati prije nego što red pukne — naziv modula je
+     pomoćna informacija, labela nije. Bez max-width bi nowrap držao punu
+     širinu i između 480 i 768px (gdje wrap još nije uključen). */
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 12.5px;
   color: var(--c-text-muted);
   white-space: nowrap;
@@ -370,7 +380,10 @@
   padding: 0 7px;
   border-radius: 11px;
   background: var(--c-primary);
-  color: #fff;
+  /* --c-on-primary, ne #fff: tamne palete imaju SVJETLIJI primary, pa bijeli
+     tekst tamo pada na 2,5–3,4:1 (AA traži 4,5). Token je bijel u svijetlim
+     paletama, taman u tamnim. */
+  color: var(--c-on-primary);
   font-size: 12.5px;
   font-weight: 700;
   line-height: 22px;

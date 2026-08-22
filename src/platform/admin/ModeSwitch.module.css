@@ -54,7 +54,7 @@
 
 .optActive .count {
   background: var(--c-primary);
-  color: #fff;
+  color: var(--c-on-primary);
 }
 
 @media (max-width: 560px) {

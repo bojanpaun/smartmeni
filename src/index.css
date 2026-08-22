@@ -34,6 +34,7 @@
   --c-primary-hover:  #0a6343;
   --c-primary-medium: #1d9e75;
   --c-primary-light:  #e0f5ec;
+  --c-on-primary:     #ffffff;
   --c-primary-muted:  #9ad4be;
 
   /* Tekst */
@@ -106,6 +107,7 @@
   --c-primary-hover:  #25b882;
   --c-primary-medium: #5dcaa5;
   --c-primary-light:  rgba(29, 158, 117, 0.15);
+  --c-on-primary:     #0d1117;  /* tamne palete imaju SVJETLIJI primary — bijeli tekst na njemu pada ispod AA */
   --c-primary-muted:  #2d6b55;
 
   /* Tekst */
@@ -158,6 +160,7 @@
   --c-primary-hover:  #1d4ed8;
   --c-primary-medium: #3b82f6;
   --c-primary-light:  #eff6ff;
+  --c-on-primary:     #ffffff;
   --c-primary-muted:  #93c5fd;
 
   --c-text:        #1e293b;
@@ -202,6 +205,7 @@
   --c-primary-hover:  #93c5fd;
   --c-primary-medium: #3b82f6;
   --c-primary-light:  rgba(59, 130, 246, 0.15);
+  --c-on-primary:     #0d1117;  /* tamne palete imaju SVJETLIJI primary — bijeli tekst na njemu pada ispod AA */
   --c-primary-muted:  #1e3a6e;
 
   --c-text:        #e2e8f0;
@@ -246,6 +250,7 @@
   --c-primary-hover:  #6d28d9;
   --c-primary-medium: #8b5cf6;
   --c-primary-light:  #f3effe;
+  --c-on-primary:     #ffffff;
   --c-primary-muted:  #c4b5fd;
 
   --c-text:        #28203f;
@@ -290,6 +295,7 @@
   --c-primary-hover:  #c4b5fd;
   --c-primary-medium: #8b5cf6;
   --c-primary-light:  rgba(139, 92, 246, 0.15);
+  --c-on-primary:     #0d1117;  /* tamne palete imaju SVJETLIJI primary — bijeli tekst na njemu pada ispod AA */
   --c-primary-muted:  #4c2d8f;
 
   --c-text:        #e6e0f5;

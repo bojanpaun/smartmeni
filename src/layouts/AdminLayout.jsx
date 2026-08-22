@@ -1,6 +1,6 @@
 // ▶ Zamijeniti: src/layouts/AdminLayout.jsx
 
-import { useState, useEffect, useRef, createContext, useContext } from 'react'
+import { useState, useEffect, useRef, useMemo, createContext, useContext } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { usePlatform } from '../context/PlatformContext'
@@ -43,12 +43,18 @@ function AnnouncementBanner() {
 }
 
 // Context za proslijeđivanje refresh funkcije dashboard komponentama
-export const AdminBadgeContext = createContext({ refreshCounts: () => {}, badges: {} })
+// DVA konteksta, namjerno. Stranice modula traže samo `refreshCounts` (stabilna
+// useCallback referenca). Da su brojke u istoj vrijednosti, svaka promjena brojača
+// bi ih re-renderovala — a otkad K8 sluša i spa_appointments i rental_bookings,
+// brojke se mijenjaju znatno češće nego prije. Pet stranica (FrontDesk,
+// Housekeeping, Rooms, Kitchen, Waiter) plaćalo bi re-render za događaje koji ih
+// se uopšte ne tiču.
+export const AdminBadgeContext = createContext({ refreshCounts: () => {} })
 export const useAdminBadgeRefresh = () => useContext(AdminBadgeContext)
-// K8 — hub čita ISTE brojke koje ljuska već ima. Bez ovoga bi ControlPanel morao
-// sam zvati useKitchenCounts, pa bi se get_admin_overview izvršavao DVA puta po
-// učitavanju početne (ljuska + hub).
-export const useAdminBadges = () => useContext(AdminBadgeContext).badges
+
+// K8 — hub čita ISTE brojke koje ljuska već ima, bez drugog RPC poziva.
+export const AdminBadgesContext = createContext({})
+export const useAdminBadges = () => useContext(AdminBadgesContext)
 
 import {
   MODULES,
@@ -170,6 +176,9 @@ export default function AdminLayout({ children }) {
         isSuper: isSuperAdmin(),
       })
     : []
+
+  // Stabilna referenca: mijenja se samo ako se promijeni sama funkcija.
+  const refreshValue = useMemo(() => ({ refreshCounts }), [refreshCounts])
 
   const openSwitcher = () => { setMobileMenuOpen(false); setSwitcherOpen(true) }
   const goModule = (path) => { setSwitcherOpen(false); navigate(path) }
@@ -335,8 +344,10 @@ export default function AdminLayout({ children }) {
         </header>
         <AnnouncementBanner />
         <main className={styles.hubMain}>
-          <AdminBadgeContext.Provider value={{ refreshCounts, badges }}>
+          <AdminBadgeContext.Provider value={refreshValue}>
+            <AdminBadgesContext.Provider value={badges}>
             {children}
+          </AdminBadgesContext.Provider>
           </AdminBadgeContext.Provider>
         </main>
         <footer className={styles.hubFooter}>
@@ -481,8 +492,10 @@ export default function AdminLayout({ children }) {
         </header>
         <TrialBanner />
         <main className={styles.main}>
-          <AdminBadgeContext.Provider value={{ refreshCounts, badges }}>
+          <AdminBadgeContext.Provider value={refreshValue}>
+            <AdminBadgesContext.Provider value={badges}>
             {children}
+          </AdminBadgesContext.Provider>
           </AdminBadgeContext.Provider>
         </main>
         <footer className={styles.pageFooter}>

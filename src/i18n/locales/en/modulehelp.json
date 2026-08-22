@@ -151,7 +151,8 @@
         "A housekeeper needs: housekeeping tasks — without access to administration",
         "Reception needs: hotel front desk, reservations, folio",
         "A manager can have HR and analytics in addition to operational functions",
-        "The Staff portal link and QR code are on the dashboard (the “Staff portal” card) and under Staff → Staff portal"
+        "The Staff portal link and QR code are on the dashboard (the “Staff portal” card) and under Staff → Staff portal",
+        "Some permissions are deliberately NOT in any role preset — for example \"Hotel settings\" (rate plans, online booking, payments, site). Presets leave them out because they touch money and how the property appears publicly; the owner has to grant them consciously to the role that genuinely needs them."
       ]
     },
     "tables": {
@@ -610,7 +611,8 @@
         "The public hotel web page (restby.me/slug/hotel) is edited in Hotel → Hotel website",
         "The Reservations, Housekeeping and Revenue management pages are mobile-friendly — cards instead of tables on mobile devices",
         "For quick initial setup use the “📋 Guide: Hotel” on the control panel (next to the Hotel title) — it walks you through room type, rooms and booking time",
-        "Online guest payments (booking/folio) are set up in Hotel → Payments (Monri for Montenegro, Stripe for testing)"
+        "Online guest payments (booking/folio) are set up in Hotel → Payments (Monri for Montenegro, Stripe for testing)",
+        "Hotel screens are now tied to role permissions: the module needs \"View rooms\", while Rate plans, Online booking, Payments and Hotel site need \"Hotel settings\" — a permission that is NOT in any role preset, so by default only the owner has it. If reception cannot see a screen, grant the permission under Staff → Roles."
       ]
     },
     "spa": {
@@ -712,7 +714,8 @@
         "Spa link visibility in the guest menu is set in Menu settings → Visibility",
         "A therapist must be an employee in the HR module to appear in the therapist list",
         "The public spa page is visible to everyone — no hotel reservation needed",
-        "Retail products are sold from the guest folio (🛍️ Sell product); stock is tracked automatically"
+        "Retail products are sold from the guest folio (🛍️ Sell product); stock is tracked automatically",
+        "Spa screens are tied to role permissions: the module needs \"View appointments\", the treatment catalogue needs \"View treatments\", while Cabins, Retail, Packages and Settings need \"Manage treatments\". Spa analytics needs \"View spa analytics\". If a therapist cannot see a screen, check their role under Staff → Roles."
       ]
     },
     "settings": {

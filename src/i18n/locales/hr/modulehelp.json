@@ -151,7 +151,8 @@
         "Sobarica treba: housekeeping zadaci — bez pristupa administraciji",
         "Recepcija treba: hotel front desk, rezervacije, folio",
         "Voditelj može imati HR i analitiku uz operativne funkcije",
-        "Link i QR kod za Staff portal su na kontrolnoj ploči (kartica „Portal zaposlenika“) i u grupi Osoblje → Portal zaposlenika"
+        "Link i QR kod za Staff portal su na kontrolnoj ploči (kartica „Portal zaposlenika“) i u grupi Osoblje → Portal zaposlenika",
+        "Neka dopuštenja namjerno NISU ni u jednom presetu role — npr. „Postavke hotela\" (cjenici, online booking, naplata, sajt). Preseti ih ne dodjeljuju jer diraju novac i javni nastup objekta; vlasnik ih mora svjesno uključiti roli kojoj stvarno trebaju."
       ]
     },
     "tables": {
@@ -610,7 +611,8 @@
         "Hotelska javna web stranica (restby.me/slug/hotel) uređuje se u Hotel → Web stranica hotela",
         "Stranice Rezervacije, Housekeeping i Upravljanje prihodima prilagođene su mobilnim uređajima — kartice umjesto tablica na mobilnim uređajima",
         "Za brzo početno podešavanje koristi „📋 Vodič: Hotel\" na upravljačkoj ploči (pored naslova Hotel) — vodi te kroz tip sobe, sobe i booking vrijeme",
-        "Online plaćanje gostiju (booking/folio) postavlja se u Hotel → Plaćanja (Monri za CG, Stripe za testiranje)"
+        "Online plaćanje gostiju (booking/folio) postavlja se u Hotel → Plaćanja (Monri za CG, Stripe za testiranje)",
+        "Hotelski zasloni od sada su vezani uz dopuštenja role: modul traži „Vidi sobe\", a Cjenici, Online booking, Plaćanja i Sajt hotela traže „Postavke hotela\" — dopuštenje koje NIJE ni u jednom presetu role, pa ga po zadanome ima samo vlasnik. Ako recepcija ne vidi neki zaslon, dodijeli joj dopuštenje u Osoblje → Role."
       ]
     },
     "spa": {
@@ -712,7 +714,8 @@
         "Vidljivost spa poveznice u guest meniju podešava se u Postavke menija → Vidljivost",
         "Terapeut mora biti zaposlenik u HR modulu da bi se pojavio u popisu terapeuta",
         "Javna spa stranica vidljiva je svima — nema potrebe za hotelskom rezervacijom",
-        "Retail proizvodi prodaju se iz folija gosta (🛍️ Prodaj proizvod); zaliha se prati automatski"
+        "Retail proizvodi prodaju se iz folija gosta (🛍️ Prodaj proizvod); zaliha se prati automatski",
+        "Spa zasloni vezani su uz dopuštenja role: modul traži „Vidi termine\", katalog tretmana „Vidi tretmane\", a Kabine, Retail, Paketi i Postavke traže „Upravljaj tretmanima\". Spa analitika traži „Vidi spa analitiku\". Ako terapeut ne vidi neki zaslon, provjeri njegovu rolu u Osoblje → Role."
       ]
     },
     "settings": {

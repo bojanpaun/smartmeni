@@ -151,7 +151,8 @@
         "Pastruesja ka nevojë për: detyrat e pastrimit — pa qasje në administrim",
         "Recepsioni ka nevojë për: hotel front desk, rezervimet, folio",
         "Një menaxher mund të ketë HR dhe analitikë përveç funksioneve operative",
-        "Lidhja dhe kodi QR për Staff portal ndodhen në panelin e kontrollit (karta „Portali i stafit“) dhe te grupi Stafi → Portali i stafit"
+        "Lidhja dhe kodi QR për Staff portal ndodhen në panelin e kontrollit (karta „Portali i stafit“) dhe te grupi Stafi → Portali i stafit",
+        "Disa leje qëllimisht NUK janë në asnjë preset roli — p.sh. \"Konfigurimi i hotelit\" (çmimoret, rezervimi online, pagesat, faqja). Presetet nuk i japin sepse prekin paratë dhe paraqitjen publike të objektit; pronari duhet t'i japë me vetëdije rolit që vërtet i duhen."
       ]
     },
     "tables": {
@@ -610,7 +611,8 @@
         "Faqja publike e hotelit (restby.me/slug/hotel) redaktohet te Hotel → Faqja e hotelit",
         "Faqet Rezervimet, Pastrimi dhe Menaxhimi i të ardhurave janë të përshtatshme për celular — karta në vend të tabelave në pajisje celulare",
         "Për konfigurim të shpejtë fillestar përdor „📋 Udhëzues: Hotel\" në panelin e kontrollit (pranë titullit Hotel) — të udhëheq nëpër llojin e dhomës, dhomat dhe kohën e rezervimit",
-        "Pagesat online të mysafirëve (rezervim/folio) konfigurohen te Hotel → Pagesat (Monri për Malin e Zi, Stripe për testim)"
+        "Pagesat online të mysafirëve (rezervim/folio) konfigurohen te Hotel → Pagesat (Monri për Malin e Zi, Stripe për testim)",
+        "Ekranet e hotelit tani janë të lidhura me lejet e rolit: moduli kërkon \"Shiko dhomat\", ndërsa Çmimoret, Rezervimi online, Pagesat dhe Faqja e hotelit kërkojnë \"Konfigurimi i hotelit\" — një leje që NUK është në asnjë preset roli, prandaj si parazgjedhje e ka vetëm pronari. Nëse recepsioni nuk sheh një ekran, jepja lejen te Personeli → Rolet."
       ]
     },
     "spa": {
@@ -712,7 +714,8 @@
         "Dukshmëria e lidhjes spa në menynë e mysafirit vendoset te Cilësimet e menysë → Dukshmëria",
         "Një terapist duhet të jetë punonjës në modulin HR për t’u shfaqur në listën e terapistëve",
         "Faqja publike e spa-s është e dukshme për të gjithë — nuk nevojitet rezervim hoteli",
-        "Produktet me pakicë shiten nga folio-ja e mysafirit (🛍️ Shit produkt); stoku ndiqet automatikisht"
+        "Produktet me pakicë shiten nga folio-ja e mysafirit (🛍️ Shit produkt); stoku ndiqet automatikisht",
+        "Ekranet e spa-s janë të lidhura me lejet e rolit: moduli kërkon \"Shiko terminet\", katalogu i trajtimeve \"Shiko trajtimet\", ndërsa Kabinat, Retail, Paketat dhe Cilësimet kërkojnë \"Menaxho trajtimet\". Analitika e spa-s kërkon \"Shiko analitikën e spa-s\". Nëse terapisti nuk sheh një ekran, kontrollo rolin e tij te Personeli → Rolet."
       ]
     },
     "settings": {
