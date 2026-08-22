@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { usePlatform } from '../../context/PlatformContext'
 import { useLibraryTranslations } from '../../lib/useLibraryTranslations'
-import { MODULES } from '../../layouts/AdminLayout'
+import { MODULES } from '../../layouts/navModel'
 import styles from './OnboardingChecklist.module.css'
 
 // Detektori statusa koraka — računaju `done` iz get_admin_overview brojki / restaurant
