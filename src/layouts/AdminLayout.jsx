@@ -12,6 +12,7 @@ import LanguageSwitcher from '../i18n/LanguageSwitcher'
 import useKitchenCounts from '../hooks/useKitchenCounts'
 import ModuleSwitcher from './ModuleSwitcher'
 import SearchOverlay from './SearchOverlay'
+import { useHubMode, HUB_MODE_WORK } from '../platform/admin/useHubMode'
 import { useAnnouncements } from '../context/AnnouncementsContext'
 import { useSupport } from '../context/SupportContext'
 const SEV_BANNER = {
@@ -65,6 +66,9 @@ export default function AdminLayout({ children }) {
   // K5 — sklopiva sekcija podešavanja u fioci. Kreće zatvorena; ostaje kako je
   // korisnik ostavio dok je ljuska montirana (ko podešava, obično podešava više stvari).
   const [setupOpen, setSetupOpen] = useState(false)
+  // Prva stavka trake prati režim početne: ako se hub otvara na „Rad", i traka to
+  // kaže. Inače dugme obećava jedno a otvara drugo.
+  const [hubMode] = useHubMode(restaurant?.id)
   const setupRef = useRef(null)
 
   // Fioka je viša od ekrana (hotel: 7 operacija + 7 podešavanja), pa sekcija koja
@@ -235,7 +239,9 @@ export default function AdminLayout({ children }) {
         className={`${styles.bottomNavItem} ${isActive('/admin', true) ? styles.bottomNavItemActive : ''}`}
       >
         <span className={styles.bottomNavIcon}>⊞</span>
-        <span className={styles.bottomNavLabel}>{t('navHome')}</span>
+        <span className={styles.bottomNavLabel}>
+          {hubMode === HUB_MODE_WORK ? t('navWork') : t('navHome')}
+        </span>
       </Link>
 
       {bottomNavOps.map(op => {

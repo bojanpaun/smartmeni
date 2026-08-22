@@ -1,0 +1,68 @@
+/* K7 — segmentna kontrola „Rad" / „Podešavanje". Sve boje kroz --c-* tokene
+   (radi u obje teme); širina 100% na mobilnom, sadržajna na desktopu. */
+
+.wrap {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 16px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-bg);
+}
+
+.opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  /* min-height 40px: cilj dodira na telefonu, a ne izgleda predimenzionirano
+     na računaru gdje je kontrola ionako uska. */
+  min-height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  color: var(--c-text-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.opt:hover { color: var(--c-text); }
+
+.optActive {
+  background: var(--c-surface);
+  color: var(--c-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* Broj operacija uz „Rad" — koliko posla uopšte postoji, prije nego se otvori. */
+.count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--c-primary-light);
+  color: var(--c-primary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.optActive .count {
+  background: var(--c-primary);
+  color: #fff;
+}
+
+@media (max-width: 560px) {
+  .wrap { display: flex; width: 100%; }
+  /* flex:1 + min-width:0 — dvije jednake polovine, bez prelamanja labele */
+  .opt { flex: 1; min-width: 0; justify-content: center; padding: 0 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opt { transition: none; }
+}

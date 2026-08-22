@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { usePlatform } from '../../context/PlatformContext'
 import { supabase } from '../../lib/supabase'
-import { MODULES, buildSearchDestinations } from '../../layouts/navModel'
+import { MODULES, buildSearchDestinations, collectOps } from '../../layouts/navModel'
+import ModeSwitch from './ModeSwitch'
+import { useHubMode, HUB_MODE_WORK, HUB_MODE_SETUP } from './useHubMode'
 import OnboardingWizard from './OnboardingWizard'
 import HotelOnboardingWizard from './HotelOnboardingWizard'
 import TaskBar from './TaskBar'
@@ -228,6 +230,17 @@ export default function ControlPanel() {
 
   // K4: isti indeks odredišta koji ljuska daje pretrazi u overlayu — da hub i
   // mobilna pretraga nađu iste stranice. Vidljiv tek kad korisnik nešto ukuca.
+  // K7 — režim početne. Telefon se otvara na „Rad", računar na „Podešavanje";
+  // ručni izbor nadjačava i pamti se po tenantu.
+  const [hubMode, setHubMode] = useHubMode(restaurant?.id)
+
+  // Sve operacije tenanta u ravnoj listi — bez skoka kroz module.
+  const ops = useMemo(() => collectOps({
+    hasVertical, hasAddon, canAccess: canSee,
+    isAdminish: isOwner() || isSuperAdmin(),
+    isSuper: isSuperAdmin(),
+  }), [hasVertical, hasAddon, hasPermission, isOwner, isSuperAdmin])
+
   const searchDestinations = useMemo(() => buildSearchDestinations({
     hasVertical, hasAddon, canAccess: canSee,
     isAdminish: isOwner() || isSuperAdmin(),
@@ -297,7 +310,31 @@ export default function ControlPanel() {
               (dashboard_tasks; superadmin kurira na /superadmin/dashboard) ── */}
       <TaskBar destinations={searchDestinations} />
 
-      {/* ── Početni koraci (onboarding checklist; čestitka kad su svi done, ručno sakriva) ── */}
+      {/* ── K7: Rad / Podešavanje ── */}
+      <ModeSwitch mode={hubMode} onChange={setHubMode} opsCount={ops.length} />
+
+      {/* ── Režim RAD — sve operacije iz svih modula u jednoj listi ── */}
+      {hubMode === HUB_MODE_WORK && (
+        ops.length > 0 ? (
+          <div className={styles.opsList}>
+            {ops.map(op => (
+              <button key={op.path} className={styles.opRow} onClick={() => navigate(op.path)}>
+                <span className={styles.opIcon}>{op.icon}</span>
+                <span className={styles.opLabel}>{t(op.labelKey)}</span>
+                <span className={styles.opModule}>{t(op.moduleLabelKey)}</span>
+                <span className={styles.opArrow} aria-hidden="true">→</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          // Tenant bez ijedne operacije (npr. samo zalihe i analitika) — bolje
+          // reći zašto je prazno nego pokazati praznu listu.
+          <div className={styles.opsEmpty}>{t('modeWorkEmpty')}</div>
+        )
+      )}
+
+      {/* ── Početni koraci (onboarding checklist) — pripadaju podešavanju ── */}
+      {hubMode === HUB_MODE_SETUP && (
       <div data-tour="checklist">
       <OnboardingChecklist
         data={data}
@@ -309,6 +346,7 @@ export default function ControlPanel() {
         loaded={checklist.loaded}
       />
       </div>
+      )}
 
       {/* ── KPI row (prilagodljiv, per-korisnik) ── */}
       <div className={styles.kpiHead}>
@@ -338,6 +376,8 @@ export default function ControlPanel() {
       {showKpiPicker && (
         <KpiPicker catalog={availableKpis} selected={selectedKeys} onSave={saveKpis} onClose={() => setShowKpiPicker(false)} t={t} />
       )}
+
+      {hubMode === HUB_MODE_SETUP && (<>
 
       {/* ── Restoran vertical ── */}
       {hasVertical('restaurant') && (
@@ -491,6 +531,8 @@ export default function ControlPanel() {
           </div>
         </div>
       )}
+
+      </>)}
     </div>
   )
 }
