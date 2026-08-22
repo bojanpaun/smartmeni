@@ -32,7 +32,7 @@
           "icon": "🧑‍🍳",
           "title": "Kitchen and Bar — separate stations",
           "steps": [
-            "Kitchen and Bar are separate tabs in the admin sidebar, each with a realtime badge",
+            "Kitchen and Bar are separate screens with a realtime badge — in the sidebar on a computer, in the drawer (☰) and bottom bar on a phone",
             "The Kitchen shows only orders that contain kitchen items (without bar categories)",
             "The Bar shows only orders with bar items (categories marked Is bar)",
             "Kitchen and bar staff work completely independently — each sees only their own",
@@ -44,7 +44,7 @@
           "title": "Waiter requests",
           "steps": [
             "Guests send requests from the menu (Call waiter, Bring bill...)",
-            "A new request appears as a red badge on the Requests tab in the sidebar",
+            "A new request shows up as a red badge on the Requests item — both in navigation and on the phone bottom bar",
             "The waiter selects the request, writes a short reply and marks it Resolved",
             "The messages guests see are defined in Menu settings → Messages"
           ]
@@ -63,7 +63,7 @@
           "icon": "🌐",
           "title": "Restaurant website",
           "steps": [
-            "In the sidebar click Restaurant website to open the visual editor of the public web page",
+            "Open Restaurant site (Digital menu → Restaurant site) to launch the visual editor for the public page — easier on a computer",
             "The editor is split: form on the left, live preview on the right that updates as you type",
             "Blocks (Hero, Story, Gallery, Specialties...) are toggled on/off and reordered by drag & drop",
             "Each block has a layout choice (layout variants) and fields for content and images",
@@ -767,6 +767,19 @@
             "An individual dish or spa service can have its own rate that overrides the category",
             "The invoice automatically splits net and VAT for each line item"
           ]
+        },
+        {
+          "icon": "🧭",
+          "title": "Getting around the panel",
+          "steps": [
+            "On a computer everything sits in the left sidebar; on a phone the bottom bar and the drawer (☰) take its place.",
+            "The bottom bar holds at most 5 slots: Home, up to three operations your property actually uses, and \"More\".",
+            "\"More\" opens the module switcher — every module one tap away, without going back to Home.",
+            "🔎 at the top of the screen is goal search: type \"housekeeping\" or \"rate plan\" and it takes you straight there.",
+            "Home has two modes: \"Work\" (all daily operations in one list, with a count of what is waiting) and \"Setup\" (module cards).",
+            "Phones open in Work, computers in Setup; your choice is remembered per property.",
+            "A screen marked 🖥 is easier on a computer, but you can still open it on a phone."
+          ]
         }
       ],
       "tips": [
@@ -775,7 +788,7 @@
         "The restaurant website is edited in Digital menu → Restaurant website",
         "The hotel website is edited in Hotel → Hotel website",
         "Online payment (Monri/Stripe) is set up in Hotel → Payments; setup guides are on the control panel next to the Restaurant/Hotel title",
-        "The admin panel theme and colors (green/blue/purple + custom palettes) are set by the superadmin: /superadmin → tenant → Theme; dark mode is the ☀️/🌙 toggle in the sidebar"
+        "Admin panel theme and colours (green/blue/purple + custom palettes) are set by the superadmin: /superadmin → tenant → Theme; dark mode is the ☀️/🌙 toggle at the top of the screen, and in the drawer (☰) on a phone"
       ]
     },
     "rental": {

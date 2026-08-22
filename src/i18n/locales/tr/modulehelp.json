@@ -32,7 +32,7 @@
           "icon": "🧑‍🍳",
           "title": "Mutfak ve Bar — ayrı istasyonlar",
           "steps": [
-            "Mutfak ve Bar, yönetici kenar çubuğunda ayrı sekmelerdir, her biri gerçek zamanlı rozetlidir",
+            "Mutfak ve Bar, gerçek zamanlı rozetli ayrı ekranlardır — bilgisayarda yan çubukta, telefonda çekmecede (☰) ve alt çubukta",
             "Mutfak yalnızca mutfak öğeleri içeren siparişleri gösterir (bar kategorileri olmadan)",
             "Bar yalnızca bar öğeleri olan siparişleri gösterir (Bar olarak işaretlenmiş kategoriler)",
             "Mutfak ve bar personeli tamamen bağımsız çalışır — herkes yalnızca kendi işini görür",
@@ -44,7 +44,7 @@
           "title": "Garson talepleri",
           "steps": [
             "Misafirler menüden talep gönderir (Garson çağır, Hesabı getir...)",
-            "Yeni bir talep, kenar çubuğundaki Talepler sekmesinde kırmızı bir rozet olarak görünür",
+            "Yeni istek, Istekler öğesinde kırmızı rozet olarak görünür — hem gezinmede hem telefonun alt çubuğunda",
             "Garson talebi seçer, kısa bir yanıt yazar ve Çözüldü olarak işaretler",
             "Misafirlerin gördüğü mesajlar Menü ayarları → Mesajlar bölümünde tanımlanır"
           ]
@@ -63,7 +63,7 @@
           "icon": "🌐",
           "title": "Restoran web sitesi",
           "steps": [
-            "Kenar çubuğunda herkese açık web sayfasının görsel düzenleyicisini açmak için Restoran web sitesi’ne tıklayın",
+            "Genel sayfanın görsel düzenleyicisini açmak için Restoran sitesi (Dijital menü → Restoran sitesi) bölümünü açın — bilgisayarda daha kolaydır",
             "Düzenleyici ikiye bölünmüştür: solda form, sağda yazarken güncellenen canlı önizleme",
             "Bloklar (Hero, Hikaye, Galeri, Spesiyaller...) açılıp/kapatılır ve sürükle-bırak ile yeniden sıralanır",
             "Her blokun bir düzen seçimi (layout varyantları) ve içerik ile görseller için alanları vardır",
@@ -767,6 +767,19 @@
             "Tek bir yemek veya spa hizmeti, kategoriyi geçersiz kılan kendi oranına sahip olabilir",
             "Fatura, her satır için matrahı ve KDV tutarını otomatik olarak ayırır"
           ]
+        },
+        {
+          "icon": "🧭",
+          "title": "Panelde gezinme",
+          "steps": [
+            "Bilgisayarda her şey soldaki yan çubuktadır; telefonda yerini alt çubuk ve çekmece (☰) alır.",
+            "Alt çubukta en fazla 5 yer vardır: Ana sayfa, tesisinizin gerçekten kullandığı en fazla üç işlem ve \"Daha fazla\".",
+            "\"Daha fazla\" modül değiştiriciyi açar — tüm modüller tek dokunuşta, ana sayfaya dönmeden.",
+            "Ekranın üstündeki 🔎 hedefe göre aramadır: \"kat hizmetleri\" veya \"fiyat planı\" yazın, doğrudan oraya götürür.",
+            "Ana sayfanın iki modu vardır: \"Çalışma\" (tüm günlük işlemler tek listede, kaç tanesinin beklediğiyle) ve \"Ayarlar\" (modül kartları).",
+            "Telefon Çalışma, bilgisayar Ayarlar modunda açılır; seçim tesis bazında hatırlanır.",
+            "🖥 işaretli ekran bilgisayarda daha kolaydır, ancak telefonda da açabilirsiniz."
+          ]
         }
       ],
       "tips": [
@@ -775,7 +788,7 @@
         "Restoran web sitesi Dijital menü → Restoran web sitesi bölümünde düzenlenir",
         "Otel web sitesi Otel → Otel web sitesi bölümünde düzenlenir",
         "Çevrimiçi ödeme (Monri/Stripe) Otel → Ödemeler bölümünde kurulur; kurulum kılavuzları kontrol panelinde Restoran/Otel başlığının yanındadır",
-        "Yönetici paneli teması ve renkleri (yeşil/mavi/mor + özel paletler) superadmin tarafından ayarlanır: /superadmin → tenant → Tema; karanlık mod kenar çubuğundaki ☀️/🌙 anahtarıdır"
+        "Panel teması ve renkleri (yeşil/mavi/mor + özel paletler) superadmin tarafından ayarlanır: /superadmin → tenant → Tema; karanlık mod ekranın üstündeki ☀️/🌙 düğmesidir, telefonda ise çekmecededir (☰)"
       ]
     },
     "rental": {

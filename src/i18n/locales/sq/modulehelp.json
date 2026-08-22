@@ -32,7 +32,7 @@
           "icon": "🧑‍🍳",
           "title": "Kuzhina dhe Bari — stacione të ndara",
           "steps": [
-            "Kuzhina dhe Bari janë skeda të ndara në shiritin anësor të administratorit, secila me një tregues realtime",
+            "Kuzhina dhe Bari janë ekrane të veçanta me shenjë realtime — në shiritin anësor në kompjuter, në sirtar (☰) dhe shiritin e poshtëm në telefon",
             "Kuzhina shfaq vetëm porositë që përmbajnë artikuj kuzhine (pa kategoritë e barit)",
             "Bari shfaq vetëm porositë me artikuj bari (kategoritë e shënuara Është bar)",
             "Stafi i kuzhinës dhe i barit punojnë krejtësisht në mënyrë të pavarur — secili sheh vetëm të vetën",
@@ -44,7 +44,7 @@
           "title": "Kërkesat e kamarierit",
           "steps": [
             "Mysafirët dërgojnë kërkesa nga menyja (Thirr kamarierin, Sill faturën...)",
-            "Një kërkesë e re shfaqet si tregues i kuq në skedën Kërkesat në shiritin anësor",
+            "Kërkesa e re shfaqet si shenjë e kuqe te zëri Kërkesat — si në navigim ashtu edhe në shiritin e poshtëm të telefonit",
             "Kamarieri zgjedh kërkesën, shkruan një përgjigje të shkurtër dhe e shënon si E zgjidhur",
             "Mesazhet që shohin mysafirët përcaktohen te Cilësimet e menysë → Mesazhet"
           ]
@@ -63,7 +63,7 @@
           "icon": "🌐",
           "title": "Faqja e restorantit",
           "steps": [
-            "Në shiritin anësor kliko Faqja e restorantit për të hapur redaktuesin vizual të faqes publike",
+            "Hap Faqja e restorantit (Menyja dixhitale → Faqja e restorantit) për të nisur redaktuesin vizual të faqes publike — më e lehtë në kompjuter",
             "Redaktuesi është i ndarë: forma majtas, parapamja live djathtas që përditësohet ndërsa shkruan",
             "Blloqet (Hero, Histori, Galeri, Specialitete...) aktivizohen/çaktivizohen dhe rirenditen me drag & drop",
             "Çdo bllok ka një zgjedhje paraqitjeje (variante layout) dhe fusha për përmbajtje dhe imazhe",
@@ -767,6 +767,19 @@
             "Një pjatë ose shërbim spa i veçantë mund të ketë normën e vet që mbizotëron kategorinë",
             "Fatura ndan automatikisht bazën dhe TVSH-në për çdo artikull"
           ]
+        },
+        {
+          "icon": "🧭",
+          "title": "Lëvizja nëpër panel",
+          "steps": [
+            "Në kompjuter gjithçka qëndron në shiritin anësor majtas; në telefon e zëvendësojnë shiriti i poshtëm dhe sirtari (☰).",
+            "Shiriti i poshtëm ka më së shumti 5 vende: Ballina, deri në tri operacione që objekti juaj i përdor vërtet, dhe \"Më shumë\".",
+            "\"Më shumë\" hap ndërruesin e moduleve — të gjitha modulet me një prekje, pa u kthyer në ballinë.",
+            "🔎 në krye të ekranit është kërkimi sipas qëllimit: shkruani \"amvisëri\" ose \"çmimore\" dhe ju çon drejt e te ekrani.",
+            "Ballina ka dy mënyra: \"Punë\" (të gjitha operacionet ditore në një listë, me numrin se sa presin) dhe \"Konfigurim\" (kartat e moduleve).",
+            "Telefoni hapet në Punë, kompjuteri në Konfigurim; zgjedhja mbahet mend për çdo objekt.",
+            "Ekrani i shënuar me 🖥 është më i lehtë në kompjuter, por mund ta hapni edhe në telefon."
+          ]
         }
       ],
       "tips": [
@@ -775,7 +788,7 @@
         "Faqja e restorantit redaktohet te Menyja dixhitale → Faqja e restorantit",
         "Faqja e hotelit redaktohet te Hotel → Faqja e hotelit",
         "Pagesa online (Monri/Stripe) konfigurohet te Hotel → Pagesat; udhëzuesit e konfigurimit janë në panelin e kontrollit pranë titullit Restorant/Hotel",
-        "Tema dhe ngjyrat e panelit të administratorit (jeshile/blu/vjollcë + paleta të personalizuara) vendosen nga superadmini: /superadmin → tenant → Tema; modaliteti i errët është çelësi ☀️/🌙 në shiritin anësor"
+        "Temën dhe ngjyrat e panelit (jeshile/blu/vjollcë + paleta të personalizuara) i vendos superadmini: /superadmin → tenant → Tema; modaliteti i errët është çelësi ☀️/🌙 në krye të ekranit, kurse në telefon në sirtar (☰)"
       ]
     },
     "rental": {

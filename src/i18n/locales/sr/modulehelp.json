@@ -32,7 +32,7 @@
           "icon": "🧑‍🍳",
           "title": "Kuhinja i Bar — odvojene stanice",
           "steps": [
-            "Kuhinja i Bar su odvojeni tabovi u admin sidebaru, svaki sa realtime badge-om",
+            "Kuhinja i Bar su odvojeni ekrani sa realtime badge-om — u bočnoj traci na računaru, u fioci (☰) i donjoj traci na telefonu",
             "Kuhinja prikazuje samo porudžbine koje sadrže kuhinjske stavke (bez bar kategorija)",
             "Bar prikazuje samo porudžbine sa barskim artiklima (kategorije označene Je bar)",
             "Osoblje kulinarne stanice i šanka rade potpuno nezavisno — svako vidi samo svoje",
@@ -44,7 +44,7 @@
           "title": "Zahtevi konobara",
           "steps": [
             "Gosti šalju zahteve iz menija (Pozovi konobara, Donesi račun...)",
-            "Novi zahtev se prikazuje kao crveni badge na Zahtevi tabu u sidebaru",
+            "Novi zahtev se prikazuje kao crveni badge na stavci Zahtevi — i u navigaciji i na donjoj traci telefona",
             "Konobar odabira zahtev, piše kratak odgovor i označava kao Rešeno",
             "Poruke koje gosti vide definišeš u Postavke menija → Poruke"
           ]
@@ -63,7 +63,7 @@
           "icon": "🌐",
           "title": "Sajt restorana",
           "steps": [
-            "U sidebaru klikni Sajt restorana da otvoriš vizuelni editor javne web stranice",
+            "Otvori Sajt restorana (Digitalni meni → Sajt restorana) da pokreneš vizuelni editor javne web stranice — lakše je na računaru",
             "Editor je podeljen: levo forma, desno live preview koji se ažurira dok kucaš",
             "Blokovi (Hero, Priča, Galerija, Specijaliteti...) se pale/gase i reorderuju drag & drop-om",
             "Svaki blok ima odabir izgleda (layout varijante) i polja za sadržaj i slike",
@@ -767,6 +767,19 @@
             "Pojedinačno jelo ili spa usluga može imati svoju stopu koja nadjačava kategoriju",
             "Račun automatski razdvaja osnovicu i PDV po svakoj stavci"
           ]
+        },
+        {
+          "icon": "🧭",
+          "title": "Kretanje kroz panel",
+          "steps": [
+            "Na računaru sve stoji u bočnoj traci levo; na telefonu je zamenjuju donja traka i fioka (☰).",
+            "Donja traka ima najviše 5 mesta: Početna, do tri operacije koje tvoj objekat stvarno koristi, i „Više\".",
+            "„Više\" otvara prekidač modula — svi moduli na jedan dodir, bez povratka na početnu.",
+            "🔎 u vrhu ekrana je pretraga po cilju: ukucaj „domaćinstvo\" ili „cenovnik\" i vodi te pravo na ekran.",
+            "Početna ima dva režima: „Rad\" (sve dnevne operacije u jednoj listi, sa brojkom koliko čeka) i „Podešavanje\" (kartice modula).",
+            "Telefon se otvara na Rad, računar na Podešavanje; izbor se pamti po objektu.",
+            "Ekran označen sa 🖥 lakši je na računaru, ali se i na telefonu može otvoriti."
+          ]
         }
       ],
       "tips": [
@@ -775,7 +788,7 @@
         "Sajt restorana uređuje se u Digitalni meni → Sajt restorana",
         "Sajt hotela uređuje se u Hotel → Sajt hotela",
         "Online plaćanje (Monri/Stripe) postavlja se u Hotel → Plaćanja; vodiči za podešavanje su na kontrolnoj tabli pored naslova Restoran/Hotel",
-        "Tema i boje admin panela (zelena/plava/ljubičasta + custom palete) postavlja superadmin: /superadmin → tenant → Tema; dark mode je prekidač ☀️/🌙 u sidebaru"
+        "Tema i boje admin panela (zelena/plava/ljubičasta + custom palete) postavlja superadmin: /superadmin → tenant → Tema; dark mode je prekidač ☀️/🌙 u vrhu ekrana, a na telefonu u fioci (☰)"
       ]
     },
     "rental": {
