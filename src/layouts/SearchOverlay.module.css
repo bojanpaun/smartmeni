@@ -19,7 +19,9 @@
   max-height: 100%;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  background: var(--c-bg);
+  /* --c-surface, ne --c-bg: `.barFlat` skida TaskBar-ov sopstveni sloj podloge, pa bi
+     chipovi (--c-bg) sjedjeli na podlozi iste boje, razdvojeni samo 1px ivicom. */
+  background: var(--c-surface);
   border-radius: 0 0 16px 16px;
   padding: 10px 12px 14px;
   animation: panelDown 0.18s ease;

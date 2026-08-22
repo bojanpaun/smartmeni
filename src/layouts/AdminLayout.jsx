@@ -113,13 +113,15 @@ export const MODULES = [
     admin: {
       labelKey: 'segInventoryAdmin',
       links: [
-        { labelKey: 'navAnalytics',       icon: '📊', path: '/admin/inventory/analytics' },
+        // addonId na linku: modul `inventory` nije iza addona, ali ovi ekrani jesu
+        // (AddonGuard u App.jsx). Bez toga ih pretraga nudi tenantu bez addona.
+        { labelKey: 'navAnalytics',       icon: '📊', path: '/admin/inventory/analytics', addonId: 'inventory_pro' },
         { labelKey: 'navInventoryList',        icon: '📦', path: '/admin/inventory',             exact: true },
         { labelKey: 'navStockMovements', icon: '📋', path: '/admin/inventory/movements' },
-        { labelKey: 'navSuppliers',     icon: '🚚', path: '/admin/inventory/suppliers' },
-        { labelKey: 'navPurchaseOrders', icon: '🧾', path: '/admin/inventory/orders' },
-        { labelKey: 'navStockTake',     icon: '🧮', path: '/admin/inventory/stocktake' },
-        { labelKey: 'navRecipes',       icon: '🧪', path: '/admin/inventory/recipes' },
+        { labelKey: 'navSuppliers',     icon: '🚚', path: '/admin/inventory/suppliers', addonId: 'inventory_pro' },
+        { labelKey: 'navPurchaseOrders', icon: '🧾', path: '/admin/inventory/orders', addonId: 'inventory_pro' },
+        { labelKey: 'navStockTake',     icon: '🧮', path: '/admin/inventory/stocktake', addonId: 'inventory_pro' },
+        { labelKey: 'navRecipes',       icon: '🧪', path: '/admin/inventory/recipes', addonId: 'inventory_pro' },
       ],
     },
   },
@@ -140,10 +142,10 @@ export const MODULES = [
     admin: {
       labelKey: 'segHrAdmin',
       links: [
-        { labelKey: 'navAnalytics', icon: '📊', path: '/admin/hr/reports' },
+        { labelKey: 'navAnalytics', icon: '📊', path: '/admin/hr/reports', addonId: 'hr_pro' },
         { labelKey: 'navStaff',  icon: '👤', path: '/admin/hr/staff' },
         { labelKey: 'navSchedule',  icon: '📅', path: '/admin/hr/schedule' },
-        { labelKey: 'navPayroll',    icon: '💰', path: '/admin/hr/payroll' },
+        { labelKey: 'navPayroll',    icon: '💰', path: '/admin/hr/payroll', addonId: 'hr_pro' },
         { labelKey: 'navStaffPortal', icon: '📱', path: '/admin/hr/staff-portal-info' },
       ],
     },
@@ -286,7 +288,7 @@ export const MODULES = [
       links: [
         { labelKey: 'navBrand',          icon: '🖼️', path: '/admin/settings/brand' },
         { labelKey: 'navGeneral', icon: '📋', path: '/admin/settings/general' },
-        { labelKey: 'navFiscalization', icon: '🧾', path: '/admin/settings/fiscalization' },
+        { labelKey: 'navFiscalization', icon: '🧾', path: '/admin/settings/fiscalization', addonId: 'fiscalization' },
         { labelKey: 'navTheme',  icon: '🎨', path: '/admin/settings/theme' },
         { labelKey: 'navHardware', icon: '🖨️', path: '/admin/settings/hardware' },
         { labelKey: 'navAuditLog', icon: '📜', path: '/admin/settings/audit-log' },
@@ -376,7 +378,10 @@ const BOTTOM_NAV_OPS = [
   { path: '/admin/waiter',             labelKey: 'navWaiterReq',    icon: '🔔',   vertical: 'restaurant', perm: 'view_waiter_req' },
   { path: '/admin/kitchen',            labelKey: 'navKitchen',      icon: '🧑‍🍳', vertical: 'restaurant', perm: 'view_kitchen_orders' },
   { path: '/admin/rental/bookings',    labelKey: 'rbTitle',         icon: '🧾',   vertical: 'rental',     addon: 'rental_core' },
-  { path: '/admin/spa/calendar',       labelKey: 'navCalendar',     icon: '📅',   addon: 'spa_wellness' },
+  // vertical:'hotel' je OBAVEZAN uz addon: dok je beta_free_mode ON, hasAddon()
+  // propušta sve, pa bi restoran-only tenant bez ovoga dobio spa kalendar u traci.
+  // Prekidač modula spa ionako svrstava pod hotel vertikalu — ovdje je bio raskorak.
+  { path: '/admin/spa/calendar',       labelKey: 'navCalendar',     icon: '📅',   vertical: 'hotel',      addon: 'spa_wellness' },
   { path: '/admin/tables/view',        labelKey: 'navTablesView',   icon: '🪑',   vertical: 'restaurant', perm: 'view_tables' },
 ]
 
@@ -438,7 +443,11 @@ export function buildSearchDestinations(gates) {
     for (const m of g.mods) {
       const links = [...(m.interactive?.links || []), ...(m.admin?.links || [])]
       for (const l of links) {
+        // Uz permisiju se provjerava i addon SAMOG LINKA — modul može biti otvoren
+        // a pojedini ekran iza addona (Zalihe/HR/Fiskalizacija). Bez ovoga pretraga
+        // nudi upsell zid, što je suprotno tvrdnji iz komentara iznad.
         if (seen.has(l.path) || !gates.canAccess(l.perm)) continue
+        if (l.addonId && !gates.hasAddon(l.addonId)) continue
         seen.add(l.path)
         out.push({ path: l.path, labelKey: l.labelKey, icon: l.icon, moduleLabelKey: m.labelKey })
       }

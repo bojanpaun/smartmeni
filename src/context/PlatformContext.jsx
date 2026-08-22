@@ -116,7 +116,10 @@ export function PlatformProvider({ children }) {
     const [{ data: profile }, { data: ownerRest }, { data: staff }, { data: ownerSub }, { data: ownerTenant }] = await Promise.all([
       supabase.from('user_profiles').select('*').eq('id', user.id).maybeSingle(),
       supabase.from('restaurants').select('*').eq('user_id', user.id).maybeSingle(),
-      supabase.from('staff').select('*, role:roles(*)').eq('user_id', user.id).eq('is_active', true).maybeSingle(),
+      // roles!role_id — BEZ toga je embed dvosmislen (staff.role_id FK + staff_roles
+      // junction) i PostgREST vraća PGRST201, pa upit tiho vrati null i osoblje
+      // završi na onboarding ekranu umjesto u panelu.
+      supabase.from('staff').select('*, role:roles!role_id(*)').eq('user_id', user.id).eq('is_active', true).maybeSingle(),
       supabase.from('subscriptions').select('*, restaurants!inner(user_id)').eq('restaurants.user_id', user.id).maybeSingle(),
       supabase.from('tenants').select('*').eq('user_id', user.id).maybeSingle(),
     ])
@@ -144,13 +147,19 @@ export function PlatformProvider({ children }) {
 
     if (staff) {
       setStaffProfile(staff)
-      const allPerms = staff.role?.permissions ? [...staff.role.permissions] : []
-      setPermissions(allPerms)
-      // Restaurant i subscription za staffa — paralelno
-      const [{ data: staffRest }, { data: sub }] = await Promise.all([
+      // Restaurant, subscription i uloge za staffa — paralelno (bez waterfalla, §9).
+      // Uloge se čitaju iz staff_roles junction tabele JER ih StaffProfilePage tamo
+      // dodjeljuje; staff.role_id je naslijeđen i kod novijeg osoblja zna biti prazan.
+      // Uzimaju se obje i spajaju — isti račun kao u StaffPortal-u.
+      const [{ data: staffRest }, { data: sub }, { data: extraRoles }] = await Promise.all([
         supabase.from('restaurants').select('*').eq('id', staff.restaurant_id).maybeSingle(),
         supabase.from('subscriptions').select('plan, addons, addon_trials').eq('restaurant_id', staff.restaurant_id).maybeSingle(),
+        supabase.from('staff_roles').select('role:roles!role_id(permissions)').eq('staff_id', staff.id),
       ])
+      setPermissions([...new Set([
+        ...(extraRoles?.flatMap(r => r.role?.permissions || []) || []),
+        ...(staff.role?.permissions || []),
+      ])])
       setRestaurant(staffRest)
       setSubscription(sub ?? null)
     }

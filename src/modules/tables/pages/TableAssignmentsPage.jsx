@@ -30,7 +30,7 @@ export default function TableAssignmentsPage() {
     Promise.all([
       supabase.from('tables').select('id, number, label, seats, table_layouts!inner(is_active)')
         .eq('restaurant_id', restaurantId).eq('table_layouts.is_active', true).order('number'),
-      supabase.from('staff').select('id, first_name, last_name, email, is_active, role:roles(permissions)')
+      supabase.from('staff').select('id, first_name, last_name, email, is_active, role:roles!role_id(permissions)')
         .eq('restaurant_id', restaurantId).eq('is_active', true),
     ]).then(([{ data: tbls }, { data: stf }]) => {
       if (cancelled) return
