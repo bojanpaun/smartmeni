@@ -43,8 +43,12 @@ function AnnouncementBanner() {
 }
 
 // Context za proslijeđivanje refresh funkcije dashboard komponentama
-export const AdminBadgeContext = createContext({ refreshCounts: () => {} })
+export const AdminBadgeContext = createContext({ refreshCounts: () => {}, badges: {} })
 export const useAdminBadgeRefresh = () => useContext(AdminBadgeContext)
+// K8 — hub čita ISTE brojke koje ljuska već ima. Bez ovoga bi ControlPanel morao
+// sam zvati useKitchenCounts, pa bi se get_admin_overview izvršavao DVA puta po
+// učitavanju početne (ljuska + hub).
+export const useAdminBadges = () => useContext(AdminBadgeContext).badges
 
 import {
   MODULES,
@@ -108,7 +112,11 @@ export default function AdminLayout({ children }) {
       : null
   )
 
-  const { counts: kitchenCounts, refresh: refreshCounts } = useKitchenCounts(restaurant?.id, hasVertical('hotel'))
+  const { counts: kitchenCounts, refresh: refreshCounts } = useKitchenCounts(restaurant?.id, {
+    hotel: hasVertical('hotel'),
+    spa: hasAddon('spa_wellness'),
+    rental: hasVertical('rental'),
+  })
   const { openCount: supportOpen, superOpenCount: supportSuperOpen } = useSupport()
   const badges = {
     '/admin/orders':              kitchenCounts.waiter        || 0,
@@ -120,6 +128,13 @@ export default function AdminLayout({ children }) {
     '/admin/hotel/frontdesk':     kitchenCounts.hotelFrontDesk || 0,
     '/admin/support':             supportOpen      || 0,  // vlasnikovi neriješeni tiketi
     '/superadmin/podrska':        supportSuperOpen || 0,  // svi otvoreni tiketi (superadmin)
+    // K8 — operacije koje do sada nisu imale brojku nigdje u ljusci
+    '/admin/spa/calendar':        kitchenCounts.spaToday    || 0,
+    '/admin/spa/appointments':    kitchenCounts.spaToday    || 0,
+    '/admin/rental/bookings':     kitchenCounts.rentalToday || 0,
+    '/admin/rental/calendar':     kitchenCounts.rentalToday || 0,
+    '/admin/reservations':        kitchenCounts.resToday    || 0,
+    '/admin/inventory':           kitchenCounts.lowStock    || 0,
   }
 
   const handleLogout = async () => { await logout(); navigate('/') }
@@ -316,7 +331,7 @@ export default function AdminLayout({ children }) {
         </header>
         <AnnouncementBanner />
         <main className={styles.hubMain}>
-          <AdminBadgeContext.Provider value={{ refreshCounts }}>
+          <AdminBadgeContext.Provider value={{ refreshCounts, badges }}>
             {children}
           </AdminBadgeContext.Provider>
         </main>
@@ -462,7 +477,7 @@ export default function AdminLayout({ children }) {
         </header>
         <TrialBanner />
         <main className={styles.main}>
-          <AdminBadgeContext.Provider value={{ refreshCounts }}>
+          <AdminBadgeContext.Provider value={{ refreshCounts, badges }}>
             {children}
           </AdminBadgeContext.Provider>
         </main>

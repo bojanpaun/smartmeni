@@ -5,6 +5,7 @@ import { usePlatform } from '../../context/PlatformContext'
 import { supabase } from '../../lib/supabase'
 import { MODULES, buildSearchDestinations, collectOps } from '../../layouts/navModel'
 import ModeSwitch from './ModeSwitch'
+import { useAdminBadges } from '../../layouts/AdminLayout'
 import { useHubMode, HUB_MODE_WORK, HUB_MODE_SETUP } from './useHubMode'
 import OnboardingWizard from './OnboardingWizard'
 import HotelOnboardingWizard from './HotelOnboardingWizard'
@@ -233,8 +234,14 @@ export default function ControlPanel() {
   // K7 — režim početne. Telefon se otvara na „Rad", računar na „Podešavanje";
   // ručni izbor nadjačava i pamti se po tenantu.
   const [hubMode, setHubMode] = useHubMode(restaurant?.id)
+  // Brojke stižu iz ljuske (AdminBadgeContext) — hub ih ne dovlači ponovo.
+  const badges = useAdminBadges()
 
   // Sve operacije tenanta u ravnoj listi — bez skoka kroz module.
+  // Redovi sa brojkom idu na vrh: u režimu „Rad" prvo se gleda gdje ima posla,
+  // a tek onda ostalo. Redoslijed unutar iste grupe ostaje stabilan (module order).
+  const sortByWork = (list, b) => [...list].sort((x, y) => (b[y.path] || 0) - (b[x.path] || 0))
+
   const ops = useMemo(() => collectOps({
     hasVertical, hasAddon, canAccess: canSee,
     isAdminish: isOwner() || isSuperAdmin(),
@@ -317,10 +324,13 @@ export default function ControlPanel() {
       {hubMode === HUB_MODE_WORK && (
         ops.length > 0 ? (
           <div className={styles.opsList}>
-            {ops.map(op => (
+            {sortByWork(ops, badges).map(op => (
               <button key={op.path} className={styles.opRow} onClick={() => navigate(op.path)}>
                 <span className={styles.opIcon}>{op.icon}</span>
                 <span className={styles.opLabel}>{t(op.labelKey)}</span>
+                {badges[op.path] > 0 && (
+                  <span className={styles.opCount}>{badges[op.path]}</span>
+                )}
                 <span className={styles.opModule}>{t(op.moduleLabelKey)}</span>
                 <span className={styles.opArrow} aria-hidden="true">→</span>
               </button>
