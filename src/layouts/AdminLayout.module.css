@@ -689,6 +689,21 @@
     white-space: nowrap; transition: background 0.15s; flex-shrink: 0;
   }
   .mobileBackBtn:hover { background: rgba(255,255,255,0.2); }
+  /* Pretraga (K4) stoji tamo gdje je bilo „← Nazad" — isti izgled, da se položaj
+     lijevog dugmeta u topbaru ne pomjera korisnicima koji su ga naučili. */
+  .mobileSearchBtn {
+    background: rgba(255,255,255,0.12);
+    border: none;
+    color: rgba(255,255,255,0.85);
+    font-size: 15px;
+    line-height: 1;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .mobileSearchBtn:hover { background: rgba(255,255,255,0.2); }
   .mobileModuleTitle {
     flex: 1; min-width: 0; text-align: center; font-size: 14px; font-weight: 600;
     color: var(--sb-text-hover); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

@@ -11,6 +11,7 @@ import ThemeToggle from '../components/ThemeToggle'
 import LanguageSwitcher from '../i18n/LanguageSwitcher'
 import useKitchenCounts from '../hooks/useKitchenCounts'
 import ModuleSwitcher from './ModuleSwitcher'
+import SearchOverlay from './SearchOverlay'
 import { useAnnouncements } from '../context/AnnouncementsContext'
 import { useSupport } from '../context/SupportContext'
 const SEV_BANNER = {
@@ -422,6 +423,36 @@ export function buildSwitcherGroups({ hasVertical, hasAddon, canAccess, isAdmini
     .filter(g => g.mods.length > 0)
 }
 
+// ── Indeks globalne pretrage (K4) ─────────────────────────────────────────────
+// Kurirani zadaci (dashboard_tasks) pokrivaju česte ciljeve, ali ih ima dvadesetak
+// na sedamdesetak destinacija — pa „domaćinstvo" ne nađe stranicu ako niko nije
+// napravio zadatak za nju. Ovdje se indeksu dodaju SVI nav linkovi kroz iste gejtove.
+//
+// Uz svako odredište ide i modul kojem pripada: pet modula ima podstranicu
+// „Analitika" i tri „Postavke" — bez konteksta su rezultati nerazlučivi, a i sam
+// naziv modula postaje pretraživ („hotel" nađe sve hotelske stranice).
+export function buildSearchDestinations(gates) {
+  const seen = new Set()
+  const out = []
+  for (const g of buildSwitcherGroups(gates)) {
+    for (const m of g.mods) {
+      const links = [...(m.interactive?.links || []), ...(m.admin?.links || [])]
+      for (const l of links) {
+        if (seen.has(l.path) || !gates.canAccess(l.perm)) continue
+        seen.add(l.path)
+        out.push({ path: l.path, labelKey: l.labelKey, icon: l.icon, moduleLabelKey: m.labelKey })
+      }
+      // Korijen modula samo ako ga neki link već ne pokriva (npr. /admin/hotel je
+      // istovremeno i „Dashboard" link) — inače isti put daje dva rezultata.
+      if (!seen.has(m.path)) {
+        seen.add(m.path)
+        out.push({ path: m.path, labelKey: m.labelKey, icon: m.icon, moduleLabelKey: m.labelKey })
+      }
+    }
+  }
+  return out
+}
+
 export default function AdminLayout({ children }) {
   const { t } = useTranslation('admin')
   const { restaurant, logout, isOwner, isSuperAdmin, hasPermission, hasAddon, hasVertical } = usePlatform()
@@ -430,6 +461,7 @@ export default function AdminLayout({ children }) {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [switcherOpen, setSwitcherOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
 
   const isHub = location.pathname === '/admin'
 
@@ -494,6 +526,16 @@ export default function AdminLayout({ children }) {
     ...(mod.interactive?.links || []).map(l => l.path),
     ...(mod.admin?.links || []).map(l => l.path),
   ].reduce((n, p) => n + (badges[p] || 0), 0)
+
+  // Indeks pretrage se gradi samo kad je pretraga otvorena — inače bi se sedamdeset
+  // odredišta mapiralo na svakom renderu svake admin stranice, bez ijednog čitaoca.
+  const searchDestinations = searchOpen
+    ? buildSearchDestinations({
+        hasVertical, hasAddon, canAccess,
+        isAdminish: isOwner() || isSuperAdmin(),
+        isSuper: isSuperAdmin(),
+      })
+    : []
 
   const openSwitcher = () => { setMobileMenuOpen(false); setSwitcherOpen(true) }
   const goModule = (path) => { setSwitcherOpen(false); navigate(path) }
@@ -573,6 +615,10 @@ export default function AdminLayout({ children }) {
         <span className={styles.bottomNavLabel}>{t('navMore')}</span>
       </button>
     </nav>
+  )
+
+  const renderSearch = () => searchOpen && (
+    <SearchOverlay destinations={searchDestinations} onClose={() => setSearchOpen(false)} />
   )
 
   const renderSwitcher = () => switcherOpen && (
@@ -732,9 +778,17 @@ export default function AdminLayout({ children }) {
 
           {/* Mobile topbar */}
           <div className={styles.mobileTopbar}>
-            <Link to="/admin" className={styles.mobileBackBtn}>
-              ← {t('back')}
-            </Link>
+            {/* Bilo „← Nazad": povratak na hub sad pokriva „Početna" u donjoj traci
+                (K1), pa se to mjesto isplati dati pretrazi — jedinom ulazu koji
+                preskače i hub i prekidač modula. */}
+            <button
+              type="button"
+              className={styles.mobileSearchBtn}
+              onClick={() => setSearchOpen(true)}
+              aria-label={t('openSearch')}
+            >
+              🔎
+            </button>
             <span className={styles.mobileModuleTitle}>{activeModule ? t(activeModule.labelKey) : t('adminFallback')}</span>
             <button
               className={styles.hamburger}
@@ -834,6 +888,7 @@ export default function AdminLayout({ children }) {
 
       {renderBottomNav()}
       {renderSwitcher()}
+      {renderSearch()}
     </div>
   )
 }

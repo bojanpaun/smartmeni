@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { usePlatform } from '../../context/PlatformContext'
 import { supabase } from '../../lib/supabase'
-import { MODULES } from '../../layouts/AdminLayout'
+import { MODULES, buildSearchDestinations } from '../../layouts/AdminLayout'
 import OnboardingWizard from './OnboardingWizard'
 import HotelOnboardingWizard from './HotelOnboardingWizard'
 import TaskBar from './TaskBar'
@@ -226,6 +226,14 @@ export default function ControlPanel() {
   const upravljanjeMods = MODULES.filter(m => UPRAVLJANJE_KEYS.includes(m.key) && canSee(m.perm))
   const adminMods       = MODULES.filter(m => m.adminOnly)
 
+  // K4: isti indeks odredišta koji ljuska daje pretrazi u overlayu — da hub i
+  // mobilna pretraga nađu iste stranice. Vidljiv tek kad korisnik nešto ukuca.
+  const searchDestinations = useMemo(() => buildSearchDestinations({
+    hasVertical, hasAddon, canAccess: canSee,
+    isAdminish: isOwner() || isSuperAdmin(),
+    isSuper: isSuperAdmin(),
+  }), [hasVertical, hasAddon, hasPermission, isOwner, isSuperAdmin])
+
   const renderCard = (mod) => {
     const accessible = canSee(mod.perm)
     const active     = addonOn(mod)
@@ -287,7 +295,7 @@ export default function ControlPanel() {
 
       {/* ── Task traka („Šta želite da uradite?") — cilj-orijentisane prečice
               (dashboard_tasks; superadmin kurira na /superadmin/dashboard) ── */}
-      <TaskBar />
+      <TaskBar destinations={searchDestinations} />
 
       {/* ── Početni koraci (onboarding checklist; čestitka kad su svi done, ručno sakriva) ── */}
       <div data-tour="checklist">

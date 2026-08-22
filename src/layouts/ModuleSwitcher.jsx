@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import styles from './ModuleSwitcher.module.css'
 
@@ -18,12 +18,25 @@ import styles from './ModuleSwitcher.module.css'
  */
 export default function ModuleSwitcher({ groups, activeKey, moduleBadge, onNavigate, onClose }) {
   const { t } = useTranslation('admin')
+  const sheetRef = useRef(null)
 
   useEffect(() => {
     const onKey = e => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
+
+  // Fokus ulazi u list i vraća se odakle je došao („Više"). Bez ovoga tastatura i
+  // čitač ekrana ostanu iza dijaloga — dijalog je otvoren, a Tab i dalje šeta
+  // stranicom ispod.
+  const openerRef = useRef(document.activeElement)
+  useEffect(() => {
+    sheetRef.current?.querySelector('[data-tile]')?.focus()
+    return () => {
+      const el = openerRef.current
+      if (el instanceof HTMLElement && el.isConnected) el.focus()
+    }
+  }, [])
 
   return (
     <div
@@ -33,7 +46,7 @@ export default function ModuleSwitcher({ groups, activeKey, moduleBadge, onNavig
       aria-modal="true"
       aria-label={t('switcherTitle')}
     >
-      <div className={styles.sheet} onClick={e => e.stopPropagation()}>
+      <div className={styles.sheet} ref={sheetRef} onClick={e => e.stopPropagation()}>
         <div className={styles.grip} aria-hidden="true" />
         <div className={styles.head}>
           <span className={styles.title}>{t('switcherTitle')}</span>
@@ -54,6 +67,7 @@ export default function ModuleSwitcher({ groups, activeKey, moduleBadge, onNavig
                     <button
                       key={m.key}
                       type="button"
+                      data-tile
                       className={`${styles.tile} ${isActive ? styles.tileActive : ''}`}
                       aria-current={isActive ? 'page' : undefined}
                       onClick={() => onNavigate(m.path)}
