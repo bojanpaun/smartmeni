@@ -261,3 +261,31 @@ describe('hotel/spa gejtovanje po presetima rola', () => {
     expect(g.map(x => x.key)).not.toContain('hotel')
   })
 })
+
+describe('desktopBetter (K9)', () => {
+  it('oznaka stoji na ekranima sa mrežom/povlačenjem/širokom tabelom', () => {
+    const d = buildSearchDestinations(OWNER_FULL)
+    const oznaceni = d.filter(x => x.desktopBetter).map(x => x.path)
+    for (const p of ['/admin/menu', '/admin/tables', '/admin/hotel/rate-plans', '/admin/rental/pricing']) {
+      expect(oznaceni, `${p} bi trebao biti oznacen`).toContain(p)
+    }
+  })
+
+  it('operativni ekrani koji se stvarno koriste na telefonu NISU oznaceni', () => {
+    const d = buildSearchDestinations(OWNER_FULL)
+    const oznaceni = d.filter(x => x.desktopBetter).map(x => x.path)
+    for (const p of ['/admin/orders', '/admin/waiter', '/admin/hotel/frontdesk', '/admin/hotel/housekeeping']) {
+      expect(oznaceni, `${p} ne smije biti oznacen`).not.toContain(p)
+    }
+  })
+
+  it('zastavica stize i u collectOps/collectSetup', () => {
+    const setup = collectSetup(OWNER_FULL)
+    const meni = setup.find(x => x.path === '/admin/menu')
+    expect(meni?.desktopBetter).toBe(true)
+    // svaka stavka ima booleana, ne undefined — da UI ne mora da pogađa
+    for (const x of [...collectOps(OWNER_FULL), ...setup]) {
+      expect(typeof x.desktopBetter, x.path).toBe('boolean')
+    }
+  })
+})

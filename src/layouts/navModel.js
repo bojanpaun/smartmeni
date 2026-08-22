@@ -34,9 +34,12 @@ export const MODULES = [
       labelKey: 'segMenuAdmin',
       links: [
         { labelKey: 'navAnalytics',         icon: '📊', path: '/admin/menu/analytics' },
-        { labelKey: 'navMenuEdit', icon: '🍽️', path: '/admin/menu',           exact: true },
+        // desktopBetter: ekrani sa mrežom, povlačenjem ili širokom tabelom. Nije
+        // blokada — korisnik na telefonu i dalje smije unutra, samo unaprijed zna
+        // da će mu biti tijesno.
+        { labelKey: 'navMenuEdit', icon: '🍽️', path: '/admin/menu',           exact: true, desktopBetter: true },
         { labelKey: 'navMenuSettings',   icon: '⚙️', path: '/admin/menu/settings' },
-        { labelKey: 'navRestaurantSite',    icon: '🌐', path: '/admin/menu/landing' },
+        { labelKey: 'navRestaurantSite',    icon: '🌐', path: '/admin/menu/landing', desktopBetter: true },
         { labelKey: 'navQr',            icon: '📱', path: '/admin/menu/qr' },
       ],
     },
@@ -62,7 +65,7 @@ export const MODULES = [
       links: [
         { labelKey: 'navTableAssignments', icon: '👥', path: '/admin/tables/assignments' },
         { labelKey: 'navAnalytics',        icon: '📊', path: '/admin/tables/analytics' },
-        { labelKey: 'navTablesSettings', icon: '🗺️', path: '/admin/tables', exact: true },
+        { labelKey: 'navTablesSettings', icon: '🗺️', path: '/admin/tables', exact: true, desktopBetter: true },
       ],
     },
   },
@@ -180,10 +183,10 @@ export const MODULES = [
         { labelKey: 'navRoomTypes',           icon: '🪑', path: '/admin/hotel/room-types',       perm: 'manage_rooms' },
         // Konfiguracija koja dira novac i javni nastup — manage_hotel_settings
         // NIJE ni u jednom presetu role, pa je po defaultu samo vlasnik/superadmin.
-        { labelKey: 'navRatePlans',      icon: '🏷️', path: '/admin/hotel/rate-plans',       perm: 'manage_hotel_settings' },
+        { labelKey: 'navRatePlans',      icon: '🏷️', path: '/admin/hotel/rate-plans',       perm: 'manage_hotel_settings', desktopBetter: true },
         { labelKey: 'navOnlineBooking',        icon: '🔗', path: '/admin/hotel/booking-settings', perm: 'manage_hotel_settings' },
         { labelKey: 'navPayments',              icon: '💳', path: '/admin/hotel/payment',           perm: 'manage_hotel_settings' },
-        { labelKey: 'navHotelSite',           icon: '🌐', path: '/admin/hotel/landing',           perm: 'manage_hotel_settings' },
+        { labelKey: 'navHotelSite',           icon: '🌐', path: '/admin/hotel/landing',           perm: 'manage_hotel_settings', desktopBetter: true },
       ],
     },
   },
@@ -229,7 +232,7 @@ export const MODULES = [
     interactive: {
       labelKey: 'segRentalOps',
       links: [
-        { labelKey: 'rcTitle', icon: '📅', path: '/admin/rental/calendar' },
+        { labelKey: 'rcTitle', icon: '📅', path: '/admin/rental/calendar', desktopBetter: true },
         { labelKey: 'rbTitle', icon: '🧾', path: '/admin/rental/bookings' },
       ],
     },
@@ -238,8 +241,8 @@ export const MODULES = [
       links: [
         { labelKey: 'navDashboard', icon: '📊', path: '/admin/rental', exact: true },
         { labelKey: 'rdAssets',     icon: '🏠', path: '/admin/rental/assets' },
-        { labelKey: 'rpTitle',      icon: '🏷️', path: '/admin/rental/pricing' },
-        { labelKey: 'navRentalSite', icon: '🌐', path: '/admin/rental/site' },
+        { labelKey: 'rpTitle',      icon: '🏷️', path: '/admin/rental/pricing', desktopBetter: true },
+        { labelKey: 'navRentalSite', icon: '🌐', path: '/admin/rental/site', desktopBetter: true },
         { labelKey: 'navSettings',  icon: '⚙️', path: '/admin/rental/settings' },
       ],
     },
@@ -428,6 +431,7 @@ function collectSegment(gates, segment) {
         out.push({
           path: l.path, labelKey: l.labelKey, icon: l.icon,
           moduleKey: m.key, moduleLabelKey: m.labelKey,
+          desktopBetter: !!l.desktopBetter,
         })
       }
     }
@@ -450,7 +454,7 @@ export function buildSearchDestinations(gates) {
       for (const l of links) {
         if (seen.has(l.path) || !isLinkVisible(gates, l)) continue
         seen.add(l.path)
-        out.push({ path: l.path, labelKey: l.labelKey, icon: l.icon, moduleLabelKey: m.labelKey })
+        out.push({ path: l.path, labelKey: l.labelKey, icon: l.icon, moduleLabelKey: m.labelKey, desktopBetter: !!l.desktopBetter })
       }
       // Korijen modula samo ako ga neki link već ne pokriva (npr. /admin/hotel je
       // istovremeno i „Dashboard" link) — inače isti put daje dva rezultata.

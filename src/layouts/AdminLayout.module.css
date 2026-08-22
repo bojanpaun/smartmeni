@@ -769,3 +769,18 @@
     color: var(--sb-text-hover); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
 }
+
+/* K9 — „lakše na računaru". Oznaka postoji SAMO na telefonu: na računaru je
+   informacija bespredmetna, tamo je ekran ionako velik. */
+.desktopBetter { display: none; }
+
+@media (max-width: 768px) {
+  .desktopBetter {
+    display: inline-flex;
+    margin-left: auto;
+    padding-left: 8px;
+    font-size: 12px;
+    opacity: 0.55;
+    flex-shrink: 0;
+  }
+}

@@ -389,6 +389,9 @@ export default function ControlPanel() {
 
       {hubMode === HUB_MODE_SETUP && (<>
 
+      {/* ── K9: jedna poruka, ne oznaka po svakom linku. CSS je krije na desktopu. ── */}
+      <div className={styles.desktopHint}>🖥 {t('desktopBetterHint')}</div>
+
       {/* ── Restoran vertical ── */}
       {hasVertical('restaurant') && (
         <div className={styles.section} data-tour="sec-restaurant">

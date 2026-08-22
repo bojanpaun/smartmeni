@@ -97,6 +97,8 @@
   "navRolesPerms": "Roller ve izinler",
   "navHome": "Ana sayfa",
   "navMore": "Daha fazla",
+  "desktopBetterMark": "Bilgisayarda daha kolay",
+  "desktopBetterHint": "🖥 işaretli ekranlar bilgisayarda daha kolaydır — ızgaralar, sürükleme ve geniş tablolar daha fazla alan ister. Yine de telefonda açabilirsiniz.",
   "modeLabel": "Başlangıç modu",
   "modeWork": "Çalışma",
   "modeSetup": "Ayarlar",

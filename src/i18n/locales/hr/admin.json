@@ -97,6 +97,8 @@
   "navRolesPerms": "Uloge i dozvole",
   "navHome": "Početna",
   "navMore": "Više",
+  "desktopBetterMark": "Lakše na računalu",
+  "desktopBetterHint": "Zasloni označeni s 🖥 lakši su na računalu — mreže, povlačenje i široke tablice traže više prostora. Možete ih otvoriti i na mobitelu.",
   "modeLabel": "Način početne",
   "modeWork": "Rad",
   "modeSetup": "Postavke",

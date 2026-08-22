@@ -97,6 +97,8 @@
   "navRolesPerms": "Roles & permissions",
   "navHome": "Home",
   "navMore": "More",
+  "desktopBetterMark": "Easier on a computer",
+  "desktopBetterHint": "Screens marked 🖥 are easier on a computer — grids, drag-and-drop and wide tables need more room. You can still open them on your phone.",
   "modeLabel": "Home mode",
   "modeWork": "Work",
   "modeSetup": "Setup",

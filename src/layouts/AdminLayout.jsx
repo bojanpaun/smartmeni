@@ -201,6 +201,10 @@ export default function AdminLayout({ children }) {
             >
               <span className={styles.navIcon}>{link.icon}</span>
               {expanded && <span className={styles.navLinkLabel}>{t(link.labelKey)}</span>}
+              {/* K9 — „lakše na računaru". Oznaka, ne blokada; CSS je krije iznad 768px. */}
+              {expanded && link.desktopBetter && (
+                <span className={styles.desktopBetter} title={t('desktopBetterMark')} aria-label={t('desktopBetterMark')}>🖥</span>
+              )}
               {badge > 0 && (
                 <span className={styles.navBadge}>{badge}</span>
               )}
