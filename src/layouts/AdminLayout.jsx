@@ -10,6 +10,7 @@ import TrialBanner from '../platform/admin/TrialBanner'
 import ThemeToggle from '../components/ThemeToggle'
 import LanguageSwitcher from '../i18n/LanguageSwitcher'
 import useKitchenCounts from '../hooks/useKitchenCounts'
+import ModuleSwitcher from './ModuleSwitcher'
 import { useAnnouncements } from '../context/AnnouncementsContext'
 import { useSupport } from '../context/SupportContext'
 const SEV_BANNER = {
@@ -389,6 +390,38 @@ export function buildBottomNavOps({ hasVertical, hasAddon, canAccess }) {
   ).slice(0, 3)
 }
 
+// ── Prekidač modula (K3) ──────────────────────────────────────────────────────
+// Peto mjesto trake („Više") vodi ovdje. Grupe i redoslijed su ISTI kao sekcije
+// na hubu (ControlPanel) — ko je naučio hub, prepoznaje list bez učenja iznova.
+// Vrijednosti se NE uvoze iz ControlPanel-a (on uvozi MODULES odavde → kružna
+// zavisnost); duplirane su svjesno, po cijenu dva mjesta za održavanje.
+const SWITCHER_GROUPS = [
+  { key: 'restaurant', emoji: '🍽️', titleKey: 'liveRestaurant', vertical: 'restaurant', keys: ['menu', 'tables'] },
+  { key: 'hotel',      emoji: '🏨', titleKey: 'modHotel',        vertical: 'hotel',      keys: ['hotel', 'spa'] },
+  { key: 'rental',     emoji: '🏖️', titleKey: 'modRental',       vertical: 'rental',     keys: ['rental'] },
+  { key: 'manage',     emoji: '📋', titleKey: 'vertManage',                              keys: ['hr', 'inventory', 'guests', 'analytics'] },
+  // Sistem je na hubu cio iza owner/superadmin gejta — ista granica i ovdje.
+  { key: 'system',     emoji: '⚙️', titleKey: 'sysTitle',        adminish: true,
+    keys: ['settings', 'notifications', 'support'], superKeys: ['superadmin'] },
+]
+
+// Za razliku od huba, list pokazuje SAMO module do kojih se zaista može doći:
+// bez permisije ili sa isključenim addonom stavka bi bila slijepa ulica.
+// Upsell („Aktiviraj addon") ostaje na hubu.
+export function buildSwitcherGroups({ hasVertical, hasAddon, canAccess, isAdminish, isSuper }) {
+  return SWITCHER_GROUPS
+    .filter(g => (!g.vertical || hasVertical(g.vertical)) && (!g.adminish || isAdminish))
+    .map(g => ({
+      key: g.key,
+      emoji: g.emoji,
+      titleKey: g.titleKey,
+      mods: [...g.keys, ...(isSuper ? (g.superKeys || []) : [])]
+        .map(k => MODULES.find(m => m.key === k))
+        .filter(m => m?.active && canAccess(m.perm) && (!m.addonId || hasAddon(m.addonId))),
+    }))
+    .filter(g => g.mods.length > 0)
+}
+
 export default function AdminLayout({ children }) {
   const { t } = useTranslation('admin')
   const { restaurant, logout, isOwner, isSuperAdmin, hasPermission, hasAddon, hasVertical } = usePlatform()
@@ -396,6 +429,7 @@ export default function AdminLayout({ children }) {
   const navigate = useNavigate()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [switcherOpen, setSwitcherOpen] = useState(false)
 
   const isHub = location.pathname === '/admin'
 
@@ -446,6 +480,23 @@ export default function AdminLayout({ children }) {
   // Filter nad 8 kandidata — bez useMemo namjerno: jeftinije je od poređenja
   // zavisnosti, a gejt funkcije se ionako prave iznova na svaki render.
   const bottomNavOps = buildBottomNavOps({ hasVertical, hasAddon, canAccess })
+  const switcherGroups = buildSwitcherGroups({
+    hasVertical, hasAddon, canAccess,
+    isAdminish: isOwner() || isSuperAdmin(),
+    isSuper: isSuperAdmin(),
+  })
+
+  // Značka modula = zbir značaka njegovih linkova (npr. Digitalni meni skuplja
+  // narudžbe + zov konobara + kuhinju + bar). Bez ovoga bi list sakrio jedini
+  // razlog zbog kojeg se prelazi u drugi modul.
+  const moduleBadge = (mod) => [
+    mod.path,
+    ...(mod.interactive?.links || []).map(l => l.path),
+    ...(mod.admin?.links || []).map(l => l.path),
+  ].reduce((n, p) => n + (badges[p] || 0), 0)
+
+  const openSwitcher = () => { setMobileMenuOpen(false); setSwitcherOpen(true) }
+  const goModule = (path) => { setSwitcherOpen(false); navigate(path) }
 
   const restName = restaurant?.name || t('adminFallback')
   const restRole = isSuperAdmin() ? t('modSuperadmin') : isOwner() ? t('roleOwner') : t('roleStaff')
@@ -483,9 +534,9 @@ export default function AdminLayout({ children }) {
   }
 
   // Donja traka — renderuje se u OBA grananja (hub i modul); CSS je krije iznad 768px.
-  // `withMore`: na hubu nema „Više" jer je hub već spisak svih modula. Kad stigne
-  // ModuleSwitcher (K3), i hub dobija peto mjesto pa se grananje briše.
-  const renderBottomNav = (withMore = true) => (
+  // Peto mjesto („Više") je isto i na hubu i u modulu: traka se uči napamet, pa ne
+  // smije mijenjati oblik od stranice do stranice.
+  const renderBottomNav = () => (
     <nav className={styles.bottomNav} aria-label={t('navMore')}>
       <Link
         to="/admin"
@@ -512,17 +563,26 @@ export default function AdminLayout({ children }) {
         )
       })}
 
-      {withMore && (
-        <button
-          type="button"
-          className={`${styles.bottomNavItem} ${mobileMenuOpen ? styles.bottomNavItemActive : ''}`}
-          onClick={() => setMobileMenuOpen(true)}
-        >
-          <span className={styles.bottomNavIcon}>☰</span>
-          <span className={styles.bottomNavLabel}>{t('navMore')}</span>
-        </button>
-      )}
+      <button
+        type="button"
+        className={`${styles.bottomNavItem} ${switcherOpen ? styles.bottomNavItemActive : ''}`}
+        onClick={openSwitcher}
+        aria-expanded={switcherOpen}
+      >
+        <span className={styles.bottomNavIcon}>☰</span>
+        <span className={styles.bottomNavLabel}>{t('navMore')}</span>
+      </button>
     </nav>
+  )
+
+  const renderSwitcher = () => switcherOpen && (
+    <ModuleSwitcher
+      groups={switcherGroups}
+      activeKey={activeModule?.key}
+      moduleBadge={moduleBadge}
+      onNavigate={goModule}
+      onClose={() => setSwitcherOpen(false)}
+    />
   )
 
   if (isHub) {
@@ -561,7 +621,8 @@ export default function AdminLayout({ children }) {
         <footer className={styles.hubFooter}>
           <a href="/" className={styles.hubBrand}>rest.by<span className={styles.green}>.me</span></a>
         </footer>
-        {renderBottomNav(false)}
+        {renderBottomNav()}
+        {renderSwitcher()}
       </div>
     )
   }
@@ -772,6 +833,7 @@ export default function AdminLayout({ children }) {
       )}
 
       {renderBottomNav()}
+      {renderSwitcher()}
     </div>
   )
 }
