@@ -1,6 +1,6 @@
 // ▶ Zamijeniti: src/layouts/AdminLayout.jsx
 
-import { useState, useEffect, createContext, useContext } from 'react'
+import { useState, useEffect, useRef, createContext, useContext } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { usePlatform } from '../context/PlatformContext'
@@ -10,6 +10,8 @@ import TrialBanner from '../platform/admin/TrialBanner'
 import ThemeToggle from '../components/ThemeToggle'
 import LanguageSwitcher from '../i18n/LanguageSwitcher'
 import useKitchenCounts from '../hooks/useKitchenCounts'
+import ModuleSwitcher from './ModuleSwitcher'
+import SearchOverlay from './SearchOverlay'
 import { useAnnouncements } from '../context/AnnouncementsContext'
 import { useSupport } from '../context/SupportContext'
 const SEV_BANNER = {
@@ -359,14 +361,97 @@ export const MODULES = [
   },
 ]
 
-const BOTTOM_NAV = [
-  { path: '/admin',          labelKey: 'navHome',  icon: '⊞', exact: true },
-  { path: '/admin/orders',   labelKey: 'navOrders', icon: '🧾', perm: 'view_orders' },
-  { path: '/admin/waiter',   labelKey: 'navWaiterReq', icon: '🔔', perm: 'view_waiter_req' },
-  { path: '/admin/kitchen',  labelKey: 'navKitchen',  icon: '🧑‍🍳', perm: 'view_kitchen_orders' },
-  { path: '/admin/tables',   labelKey: 'modTables',  icon: '🪑', perm: 'view_tables' },
-  { path: '/admin/settings', labelKey: 'modSettings', icon: '⚙️' },
+// ── Donja traka (samo mobilni, ≤768px) ────────────────────────────────────────
+// Zamjenjuje povratak na hub kao jedini način prelaza između modula. Traka NIJE
+// fiksna lista: sastavlja se iz aktivnih vertikala, addona i permisija tenanta,
+// istim gejtovanjem kao kartice na hubu (ControlPanel) — restoran bez hotela
+// nikad ne vidi Front Desk.
+//
+// Najviše 5 mjesta: Početna + do 3 operacije + „Više". Na 375px šest ikona daje
+// 62px po stavci i duže labele se lome — zato tvrdi limit, ne „koliko stane".
+const BOTTOM_NAV_OPS = [
+  { path: '/admin/orders',             labelKey: 'navOrders',       icon: '🧾',   vertical: 'restaurant', perm: 'view_orders' },
+  { path: '/admin/hotel/frontdesk',    labelKey: 'navFrontDesk',    icon: '🛎️',  vertical: 'hotel',      addon: 'hotel_core' },
+  { path: '/admin/hotel/housekeeping', labelKey: 'navHousekeeping', icon: '🧹',   vertical: 'hotel',      addon: 'hotel_core' },
+  { path: '/admin/waiter',             labelKey: 'navWaiterReq',    icon: '🔔',   vertical: 'restaurant', perm: 'view_waiter_req' },
+  { path: '/admin/kitchen',            labelKey: 'navKitchen',      icon: '🧑‍🍳', vertical: 'restaurant', perm: 'view_kitchen_orders' },
+  { path: '/admin/rental/bookings',    labelKey: 'rbTitle',         icon: '🧾',   vertical: 'rental',     addon: 'rental_core' },
+  { path: '/admin/spa/calendar',       labelKey: 'navCalendar',     icon: '📅',   addon: 'spa_wellness' },
+  { path: '/admin/tables/view',        labelKey: 'navTablesView',   icon: '🪑',   vertical: 'restaurant', perm: 'view_tables' },
 ]
+
+// Prva 3 kandidata koja prođu gejtove. Redoslijed u BOTTOM_NAV_OPS JESTE prioritet
+// — namjerno fiksan po tenantu, a ne „najčešće korišćeno": traka se uči napamet,
+// pa je predvidljivost vrednija od pogađanja namjere.
+export function buildBottomNavOps({ hasVertical, hasAddon, canAccess }) {
+  return BOTTOM_NAV_OPS.filter(op =>
+    (!op.vertical || hasVertical(op.vertical)) &&
+    (!op.addon || hasAddon(op.addon)) &&
+    canAccess(op.perm),
+  ).slice(0, 3)
+}
+
+// ── Prekidač modula (K3) ──────────────────────────────────────────────────────
+// Peto mjesto trake („Više") vodi ovdje. Grupe i redoslijed su ISTI kao sekcije
+// na hubu (ControlPanel) — ko je naučio hub, prepoznaje list bez učenja iznova.
+// Vrijednosti se NE uvoze iz ControlPanel-a (on uvozi MODULES odavde → kružna
+// zavisnost); duplirane su svjesno, po cijenu dva mjesta za održavanje.
+const SWITCHER_GROUPS = [
+  { key: 'restaurant', emoji: '🍽️', titleKey: 'liveRestaurant', vertical: 'restaurant', keys: ['menu', 'tables'] },
+  { key: 'hotel',      emoji: '🏨', titleKey: 'modHotel',        vertical: 'hotel',      keys: ['hotel', 'spa'] },
+  { key: 'rental',     emoji: '🏖️', titleKey: 'modRental',       vertical: 'rental',     keys: ['rental'] },
+  { key: 'manage',     emoji: '📋', titleKey: 'vertManage',                              keys: ['hr', 'inventory', 'guests', 'analytics'] },
+  // Sistem je na hubu cio iza owner/superadmin gejta — ista granica i ovdje.
+  { key: 'system',     emoji: '⚙️', titleKey: 'sysTitle',        adminish: true,
+    keys: ['settings', 'notifications', 'support'], superKeys: ['superadmin'] },
+]
+
+// Za razliku od huba, list pokazuje SAMO module do kojih se zaista može doći:
+// bez permisije ili sa isključenim addonom stavka bi bila slijepa ulica.
+// Upsell („Aktiviraj addon") ostaje na hubu.
+export function buildSwitcherGroups({ hasVertical, hasAddon, canAccess, isAdminish, isSuper }) {
+  return SWITCHER_GROUPS
+    .filter(g => (!g.vertical || hasVertical(g.vertical)) && (!g.adminish || isAdminish))
+    .map(g => ({
+      key: g.key,
+      emoji: g.emoji,
+      titleKey: g.titleKey,
+      mods: [...g.keys, ...(isSuper ? (g.superKeys || []) : [])]
+        .map(k => MODULES.find(m => m.key === k))
+        .filter(m => m?.active && canAccess(m.perm) && (!m.addonId || hasAddon(m.addonId))),
+    }))
+    .filter(g => g.mods.length > 0)
+}
+
+// ── Indeks globalne pretrage (K4) ─────────────────────────────────────────────
+// Kurirani zadaci (dashboard_tasks) pokrivaju česte ciljeve, ali ih ima dvadesetak
+// na sedamdesetak destinacija — pa „domaćinstvo" ne nađe stranicu ako niko nije
+// napravio zadatak za nju. Ovdje se indeksu dodaju SVI nav linkovi kroz iste gejtove.
+//
+// Uz svako odredište ide i modul kojem pripada: pet modula ima podstranicu
+// „Analitika" i tri „Postavke" — bez konteksta su rezultati nerazlučivi, a i sam
+// naziv modula postaje pretraživ („hotel" nađe sve hotelske stranice).
+export function buildSearchDestinations(gates) {
+  const seen = new Set()
+  const out = []
+  for (const g of buildSwitcherGroups(gates)) {
+    for (const m of g.mods) {
+      const links = [...(m.interactive?.links || []), ...(m.admin?.links || [])]
+      for (const l of links) {
+        if (seen.has(l.path) || !gates.canAccess(l.perm)) continue
+        seen.add(l.path)
+        out.push({ path: l.path, labelKey: l.labelKey, icon: l.icon, moduleLabelKey: m.labelKey })
+      }
+      // Korijen modula samo ako ga neki link već ne pokriva (npr. /admin/hotel je
+      // istovremeno i „Dashboard" link) — inače isti put daje dva rezultata.
+      if (!seen.has(m.path)) {
+        seen.add(m.path)
+        out.push({ path: m.path, labelKey: m.labelKey, icon: m.icon, moduleLabelKey: m.labelKey })
+      }
+    }
+  }
+  return out
+}
 
 export default function AdminLayout({ children }) {
   const { t } = useTranslation('admin')
@@ -375,6 +460,23 @@ export default function AdminLayout({ children }) {
   const navigate = useNavigate()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [switcherOpen, setSwitcherOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  // K5 — sklopiva sekcija podešavanja u fioci. Kreće zatvorena; ostaje kako je
+  // korisnik ostavio dok je ljuska montirana (ko podešava, obično podešava više stvari).
+  const [setupOpen, setSetupOpen] = useState(false)
+  const setupRef = useRef(null)
+
+  // Fioka je viša od ekrana (hotel: 7 operacija + 7 podešavanja), pa sekcija koja
+  // se otvara na dnu izlazi ispod pregiba — dodir na „otvori" izgleda kao da se
+  // ništa nije desilo. Zato se otvorena sekcija dovuče na vrh vidljivog dijela.
+  useEffect(() => {
+    if (!setupOpen) return
+    setupRef.current?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    })
+  }, [setupOpen])
 
   const isHub = location.pathname === '/admin'
 
@@ -422,17 +524,50 @@ export default function AdminLayout({ children }) {
 
   const canAccess = (perm) => !perm || isOwner() || isSuperAdmin() || hasPermission(perm)
 
+  // Filter nad 8 kandidata — bez useMemo namjerno: jeftinije je od poređenja
+  // zavisnosti, a gejt funkcije se ionako prave iznova na svaki render.
+  const bottomNavOps = buildBottomNavOps({ hasVertical, hasAddon, canAccess })
+  const switcherGroups = buildSwitcherGroups({
+    hasVertical, hasAddon, canAccess,
+    isAdminish: isOwner() || isSuperAdmin(),
+    isSuper: isSuperAdmin(),
+  })
+
+  // Značka modula = zbir značaka njegovih linkova (npr. Digitalni meni skuplja
+  // narudžbe + zov konobara + kuhinju + bar). Bez ovoga bi list sakrio jedini
+  // razlog zbog kojeg se prelazi u drugi modul.
+  const moduleBadge = (mod) => [
+    mod.path,
+    ...(mod.interactive?.links || []).map(l => l.path),
+    ...(mod.admin?.links || []).map(l => l.path),
+  ].reduce((n, p) => n + (badges[p] || 0), 0)
+
+  // Indeks pretrage se gradi samo kad je pretraga otvorena — inače bi se sedamdeset
+  // odredišta mapiralo na svakom renderu svake admin stranice, bez ijednog čitaoca.
+  const searchDestinations = searchOpen
+    ? buildSearchDestinations({
+        hasVertical, hasAddon, canAccess,
+        isAdminish: isOwner() || isSuperAdmin(),
+        isSuper: isSuperAdmin(),
+      })
+    : []
+
+  const openSwitcher = () => { setMobileMenuOpen(false); setSwitcherOpen(true) }
+  const goModule = (path) => { setSwitcherOpen(false); navigate(path) }
+
   const restName = restaurant?.name || t('adminFallback')
   const restRole = isSuperAdmin() ? t('modSuperadmin') : isOwner() ? t('roleOwner') : t('roleStaff')
 
-  const renderSegment = (segment, forceExpanded = false, onLinkClick = null) => {
+  const visibleLinksOf = (segment) => segment ? segment.links.filter(l => canAccess(l.perm)) : []
+
+  const renderSegment = (segment, forceExpanded = false, onLinkClick = null, hideTitle = false) => {
     if (!segment) return null
-    const visibleLinks = segment.links.filter(l => canAccess(l.perm))
+    const visibleLinks = visibleLinksOf(segment)
     if (!visibleLinks.length) return null
     const expanded = forceExpanded || !collapsed
     return (
       <div className={styles.navSegment}>
-        {expanded && (
+        {expanded && !hideTitle && (
           <div className={styles.navSegmentTitle}>{t(segment.labelKey)}</div>
         )}
         {visibleLinks.map((link, i) => {
@@ -456,6 +591,95 @@ export default function AdminLayout({ children }) {
       </div>
     )
   }
+
+  // K5 — podešavanja u fioci nemaju istu težinu kao operacije. Operacije stoje
+  // otvorene na vrhu, podešavanja se sklapaju: modul poput hotela ima 7 operativnih
+  // i 7 administrativnih linkova, pa je pola fioke bilo ono što se dira jednom.
+  //
+  // Sklapa se SAMO ako modul uopšte ima operacija. Zalihe, Gosti i Analitika nemaju
+  // interactive segment — tamo su podešavanja jedini sadržaj, pa bi sklopljena
+  // sekcija ostavila praznu fioku sa jednim dugmetom.
+  const renderDrawerSetup = (segment, onLinkClick) => {
+    const links = visibleLinksOf(segment)
+    if (!links.length) return null
+
+    const hasOps = visibleLinksOf(activeModule?.interactive).length > 0
+    if (!hasOps) return renderSegment(segment, true, onLinkClick)
+
+    return (
+      <div className={styles.drawerSetup} ref={setupRef}>
+        <button
+          type="button"
+          className={styles.drawerSetupToggle}
+          onClick={() => setSetupOpen(o => !o)}
+          aria-expanded={setupOpen}
+        >
+          <span className={styles.navIcon}>⚙️</span>
+          <span className={styles.drawerSetupLabel}>{t(segment.labelKey)}</span>
+          {/* Broj stavki: da se vidi šta je unutra i bez otvaranja. */}
+          <span className={styles.drawerSetupCount}>{links.length}</span>
+          <span className={`${styles.drawerSetupChevron} ${setupOpen ? styles.drawerSetupChevronOpen : ''}`} aria-hidden="true">▾</span>
+        </button>
+        {setupOpen && renderSegment(segment, true, onLinkClick, true)}
+      </div>
+    )
+  }
+
+  // Donja traka — renderuje se u OBA grananja (hub i modul); CSS je krije iznad 768px.
+  // Peto mjesto („Više") je isto i na hubu i u modulu: traka se uči napamet, pa ne
+  // smije mijenjati oblik od stranice do stranice.
+  const renderBottomNav = () => (
+    <nav className={styles.bottomNav} aria-label={t('navMore')}>
+      <Link
+        to="/admin"
+        className={`${styles.bottomNavItem} ${isActive('/admin', true) ? styles.bottomNavItemActive : ''}`}
+      >
+        <span className={styles.bottomNavIcon}>⊞</span>
+        <span className={styles.bottomNavLabel}>{t('navHome')}</span>
+      </Link>
+
+      {bottomNavOps.map(op => {
+        const badge = badges[op.path] || 0
+        return (
+          <Link
+            key={op.path}
+            to={op.path}
+            className={`${styles.bottomNavItem} ${isActive(op.path) ? styles.bottomNavItemActive : ''}`}
+          >
+            <span className={styles.bottomNavIcon}>{op.icon}</span>
+            <span className={styles.bottomNavLabel}>{t(op.labelKey)}</span>
+            {badge > 0 && (
+              <span className={styles.bottomNavBadge}>{badge > 9 ? '9+' : badge}</span>
+            )}
+          </Link>
+        )
+      })}
+
+      <button
+        type="button"
+        className={`${styles.bottomNavItem} ${switcherOpen ? styles.bottomNavItemActive : ''}`}
+        onClick={openSwitcher}
+        aria-expanded={switcherOpen}
+      >
+        <span className={styles.bottomNavIcon}>☰</span>
+        <span className={styles.bottomNavLabel}>{t('navMore')}</span>
+      </button>
+    </nav>
+  )
+
+  const renderSearch = () => searchOpen && (
+    <SearchOverlay destinations={searchDestinations} onClose={() => setSearchOpen(false)} />
+  )
+
+  const renderSwitcher = () => switcherOpen && (
+    <ModuleSwitcher
+      groups={switcherGroups}
+      activeKey={activeModule?.key}
+      moduleBadge={moduleBadge}
+      onNavigate={goModule}
+      onClose={() => setSwitcherOpen(false)}
+    />
+  )
 
   if (isHub) {
     return (
@@ -493,6 +717,8 @@ export default function AdminLayout({ children }) {
         <footer className={styles.hubFooter}>
           <a href="/" className={styles.hubBrand}>rest.by<span className={styles.green}>.me</span></a>
         </footer>
+        {renderBottomNav()}
+        {renderSwitcher()}
       </div>
     )
   }
@@ -602,9 +828,17 @@ export default function AdminLayout({ children }) {
 
           {/* Mobile topbar */}
           <div className={styles.mobileTopbar}>
-            <Link to="/admin" className={styles.mobileBackBtn}>
-              ← {t('back')}
-            </Link>
+            {/* Bilo „← Nazad": povratak na hub sad pokriva „Početna" u donjoj traci
+                (K1), pa se to mjesto isplati dati pretrazi — jedinom ulazu koji
+                preskače i hub i prekidač modula. */}
+            <button
+              type="button"
+              className={styles.mobileSearchBtn}
+              onClick={() => setSearchOpen(true)}
+              aria-label={t('openSearch')}
+            >
+              🔎
+            </button>
             <span className={styles.mobileModuleTitle}>{activeModule ? t(activeModule.labelKey) : t('adminFallback')}</span>
             <button
               className={styles.hamburger}
@@ -665,7 +899,7 @@ export default function AdminLayout({ children }) {
                   <div className={styles.navDivider} />
                 </>
               )}
-              {renderSegment(activeModule?.admin, true, () => setMobileMenuOpen(false))}
+              {renderDrawerSetup(activeModule?.admin, () => setMobileMenuOpen(false))}
 
               {activeModule && !activeModule.noHelp && (
                 <>
@@ -702,7 +936,9 @@ export default function AdminLayout({ children }) {
         </div>
       )}
 
-
+      {renderBottomNav()}
+      {renderSwitcher()}
+      {renderSearch()}
     </div>
   )
 }

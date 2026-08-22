@@ -480,6 +480,10 @@
    MOBILE BOTTOM NAV
    ═══════════════════════════════════════════════════ */
 
+/* Skrivena iznad 768px — na desktopu tu ulogu ima bočna traka.
+   Stavke (.bottomNavItem i dalje) su pisane za TAMNU podlogu bočne trake
+   (rgba(255,255,255,…) + --sb-accent), pa kontejner MORA uzeti --sb-bg;
+   sa --c-surface bi bilo bijelo na bijelom u svijetloj temi. */
 .bottomNav { display: none; }
 
 /* ── Tablet: hub header kompresija (sidebar još vidljiv) ── */
@@ -494,8 +498,31 @@
 @media (max-width: 768px) {
   .layout { grid-template-columns: 1fr; }
   .sidebar { display: none; }
-  .mainWrap { padding-bottom: 0; }
   .main { min-height: calc(100vh - var(--topbar-h)); }
+
+  /* ── Prostor ispod fiksne donje trake (K2) ──
+     Bez ovoga traka trajno pokriva posljednji red svake liste. Vrijedi za oba
+     grananja layouta: .mainWrap (stranica modula) i .hubLayout (kontrolna tabla).
+     safe-area-inset = iPhone home indikator; app se instalira kao PWA pa nije teorijsko. */
+  .mainWrap,
+  .hubLayout {
+    padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bottomNav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    /* Iznad sadržaja i sticky topbara (z-index 10), ISPOD mobilne fioke (500) —
+       fioka mora prekriti traku, inače „Više" otvori meni koji traka siječe. */
+    z-index: 400;
+    height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--sb-bg);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
   .topbar {
     padding: 0 12px;
     background: var(--sb-bg, var(--c-text)) !important;
@@ -506,6 +533,16 @@
   }
   .bottomNavItem {
     flex: 1;
+    /* Peta stavka („Više") je <button>, ostale su <a> — resetuj dugme da oba
+       izgledaju isto. `border: none` MORA prije `border-top`, inače ga gazi. */
+    background: none;
+    border: none;
+    font: inherit;
+    cursor: pointer;
+    /* Bez min-width:0 flex-item se ne skuplja ispod sadržaja pa duža labela
+       („Domaćinstvo") razvuče traku umjesto da se skrati. */
+    min-width: 0;
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -517,6 +554,25 @@
     padding: 8px 4px 6px;
     transition: color 0.12s;
   }
+  /* Značka (nove narudžbe, sobe za čišćenje…) — isti izvor kao .navBadge u
+     bočnoj traci, samo pozicioniran uz ikonu umjesto na kraj reda. */
+  .bottomNavBadge {
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    margin-left: 4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--c-danger);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
   .bottomNavItem:hover { color: rgba(255,255,255,0.7); }
   .bottomNavItemActive {
     color: var(--sb-accent) !important;
@@ -524,9 +580,76 @@
     background: var(--sb-accent-bg);
   }
   .bottomNavIcon { font-size: 20px; line-height: 1; }
-  .bottomNavLabel { font-size: 10px; font-weight: 500; white-space: nowrap; }
+  .bottomNavLabel {
+    font-size: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .hubHeader { padding: 0 12px; gap: 6px; }
   .hubLogoutBtn { padding: 4px 8px; font-size: 11px; }
+}
+
+/* ── K5: sklopiva podešavanja u mobilnoj fioci ──
+   Klase se koriste SAMO u fioci (mobilni), pa nisu u media queryju — fioka iznad
+   768px ne postoji. Boje su iz palete bočne trake, kao i ostatak fioke. */
+.drawerSetup {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawerSetupToggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  color: var(--sb-text);
+  text-align: left;
+}
+.drawerSetupToggle:hover { background: rgba(255, 255, 255, 0.05); color: var(--sb-text-hover); }
+
+.drawerSetupLabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Broj skrivenih stavki — sklopljena sekcija inače ne odaje koliko krije. */
+.drawerSetupCount {
+  flex-shrink: 0;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.drawerSetupChevron {
+  flex-shrink: 0;
+  font-size: 11px;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+.drawerSetupChevronOpen { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .drawerSetupChevron { transition: none; }
 }
 
 /* ── Admin divider u sidebaru ── */
@@ -626,6 +749,21 @@
     white-space: nowrap; transition: background 0.15s; flex-shrink: 0;
   }
   .mobileBackBtn:hover { background: rgba(255,255,255,0.2); }
+  /* Pretraga (K4) stoji tamo gdje je bilo „← Nazad" — isti izgled, da se položaj
+     lijevog dugmeta u topbaru ne pomjera korisnicima koji su ga naučili. */
+  .mobileSearchBtn {
+    background: rgba(255,255,255,0.12);
+    border: none;
+    color: rgba(255,255,255,0.85);
+    font-size: 15px;
+    line-height: 1;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .mobileSearchBtn:hover { background: rgba(255,255,255,0.2); }
   .mobileModuleTitle {
     flex: 1; min-width: 0; text-align: center; font-size: 14px; font-weight: 600;
     color: var(--sb-text-hover); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
