@@ -153,7 +153,11 @@ export function PlatformProvider({ children }) {
       // Uzimaju se obje i spajaju — isti račun kao u StaffPortal-u.
       const [{ data: staffRest }, { data: sub }, { data: extraRoles }] = await Promise.all([
         supabase.from('restaurants').select('*').eq('id', staff.restaurant_id).maybeSingle(),
-        supabase.from('subscriptions').select('plan, addons, addon_trials').eq('restaurant_id', staff.restaurant_id).maybeSingle(),
+        // tenant_entitlements, ne subscriptions: tabela je čitljiva samo vlasniku,
+        // pa je ovaj upit za osoblje vraćao NULL i gasio SVE addone (konobar u
+        // hotelu sa plaćenim hotel_core nije vidio nijedan hotelski modul).
+        // View nosi samo šta je otključano, bez billing identifikatora.
+        supabase.from('tenant_entitlements').select('plan, addons, addon_trials').eq('restaurant_id', staff.restaurant_id).maybeSingle(),
         supabase.from('staff_roles').select('role:roles!role_id(permissions)').eq('staff_id', staff.id),
       ])
       setPermissions([...new Set([

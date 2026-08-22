@@ -254,6 +254,16 @@ function VerticalGuard({ vertical, children }) {
   return children
 }
 
+// Gejt na RUTI, ne samo u navigaciji. Nav gejt sakriva link, ali ko zna URL
+// ušeta unutra — a za prihode, cjenovnike, javni sajt i naplatu RLS nije uvijek
+// posljednja brana (osoblje smije čitati hotelske tabele svog tenanta).
+// RLS ostaje krajnja granica; ovo je sloj iznad njega, ne zamjena za njega.
+function PermGuard({ perm, children }) {
+  const { hasPermission, isOwner, isSuperAdmin } = usePlatform()
+  if (isOwner() || isSuperAdmin() || hasPermission(perm)) return children
+  return <Navigate to="/admin" replace />
+}
+
 // Redirect sa starog URL-a na /:slug/staff koristeći apsolutan path
 function StaffPortalRedirect() {
   const { slug } = useParams()
@@ -441,16 +451,16 @@ function AppRoutes() {
         <Route path="/admin/hotel/frontdesk" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><FrontDeskPage /></AddonGuard></AdminRoute>} />
         <Route path="/admin/hotel/calendar" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><CalendarPage /></AddonGuard></AdminRoute>} />
         <Route path="/admin/hotel/reservations/:id/folio" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><FolioPage /></AddonGuard></AdminRoute>} />
-        <Route path="/admin/hotel/rate-plans" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><RatePlansPage /></AddonGuard></AdminRoute>} />
-        <Route path="/admin/hotel/booking-settings" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><BookingSettings /></AddonGuard></AdminRoute>} />
+        <Route path="/admin/hotel/rate-plans" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><PermGuard perm="manage_hotel_settings"><RatePlansPage /></PermGuard></AddonGuard></AdminRoute>} />
+        <Route path="/admin/hotel/booking-settings" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><PermGuard perm="manage_hotel_settings"><BookingSettings /></PermGuard></AddonGuard></AdminRoute>} />
         <Route path="/admin/hotel/housekeeping" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><HousekeepingPage /></AddonGuard></AdminRoute>} />
         <Route path="/admin/hotel/minibar" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><MinibarPage /></AddonGuard></AdminRoute>} />
-        <Route path="/admin/hotel/revenue" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><RevenueManagementPage /></AddonGuard></AdminRoute>} />
-        <Route path="/admin/hotel/night-audit" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><NightAuditPage /></AddonGuard></AdminRoute>} />
+        <Route path="/admin/hotel/revenue" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><PermGuard perm="view_revenue"><RevenueManagementPage /></PermGuard></AddonGuard></AdminRoute>} />
+        <Route path="/admin/hotel/night-audit" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><PermGuard perm="view_revenue"><NightAuditPage /></PermGuard></AddonGuard></AdminRoute>} />
         <Route path="/admin/hotel/breakfast" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><BreakfastPage /></AddonGuard></AdminRoute>} />
-        <Route path="/admin/hotel/landing" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><HotelLandingEditor /></AddonGuard></AdminRoute>} />
+        <Route path="/admin/hotel/landing" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><PermGuard perm="manage_hotel_settings"><HotelLandingEditor /></PermGuard></AddonGuard></AdminRoute>} />
         <Route path="/admin/hotel/guests" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><HotelGuestsPage /></AddonGuard></AdminRoute>} />
-        <Route path="/admin/hotel/payment" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><PaymentSettingsPage /></AddonGuard></AdminRoute>} />
+        <Route path="/admin/hotel/payment" element={<AdminRoute><AddonGuard addonId="hotel_core" name="Hotel Core" description="Upravljanje sobama, rezervacijama, front desk i folio sistemom." price={299} category="hotel"><PermGuard perm="manage_hotel_settings"><PaymentSettingsPage /></PermGuard></AddonGuard></AdminRoute>} />
         <Route path="/admin/hotel/help" element={<AdminRoute><ModuleHelp moduleKey="hotel" /></AdminRoute>} />
 
         {/* ── Rental vertikala (najam) — gejtovano rental_core addonom ── */}
@@ -470,7 +480,7 @@ function AppRoutes() {
         <Route path="/admin/spa/rooms" element={<AdminRoute><AddonGuard addonId="spa_wellness" name="Spa & Wellness" description="Upravljanje spa tretmanima, terapeutima, kalendarom i booking sistemom." price={199} category="hotel"><SpaRoomsPage /></AddonGuard></AdminRoute>} />
         <Route path="/admin/spa/settings" element={<AdminRoute><AddonGuard addonId="spa_wellness" name="Spa & Wellness" description="Upravljanje spa tretmanima, terapeutima, kalendarom i booking sistemom." price={199} category="hotel"><SpaSettingsPage /></AddonGuard></AdminRoute>} />
         <Route path="/admin/spa/calendar" element={<AdminRoute><AddonGuard addonId="spa_wellness" name="Spa & Wellness" description="Upravljanje spa tretmanima, terapeutima, kalendarom i booking sistemom." price={199} category="hotel"><SpaCalendarPage /></AddonGuard></AdminRoute>} />
-        <Route path="/admin/spa/analytics" element={<AdminRoute><AddonGuard addonId="spa_wellness" name="Spa & Wellness" description="Upravljanje spa tretmanima, terapeutima, kalendarom i booking sistemom." price={199} category="hotel"><SpaAnalyticsPage /></AddonGuard></AdminRoute>} />
+        <Route path="/admin/spa/analytics" element={<AdminRoute><AddonGuard addonId="spa_wellness" name="Spa & Wellness" description="Upravljanje spa tretmanima, terapeutima, kalendarom i booking sistemom." price={199} category="hotel"><PermGuard perm="view_spa_analytics"><SpaAnalyticsPage /></PermGuard></AddonGuard></AdminRoute>} />
         <Route path="/admin/spa/packages" element={<AdminRoute><AddonGuard addonId="spa_wellness" name="Spa & Wellness" description="Upravljanje spa tretmanima, terapeutima, kalendarom i booking sistemom." price={199} category="hotel"><SpaPackagesPage /></AddonGuard></AdminRoute>} />
         <Route path="/admin/spa/appointments" element={<AdminRoute><AddonGuard addonId="spa_wellness" name="Spa & Wellness" description="Upravljanje spa tretmanima, terapeutima, kalendarom i booking sistemom." price={199} category="hotel"><SpaAppointmentsPage /></AddonGuard></AdminRoute>} />
         <Route path="/admin/spa/retail" element={<AdminRoute><AddonGuard addonId="spa_wellness" name="Spa & Wellness" description="Upravljanje spa tretmanima, terapeutima, kalendarom i booking sistemom." price={199} category="hotel"><SpaRetailPage /></AddonGuard></AdminRoute>} />

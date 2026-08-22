@@ -81,6 +81,7 @@ export const PERMISSIONS = {
       view_housekeeping:         { label: 'Vidi domaćinstvo',       desc: 'Može vidjeti zadatke čišćenja' },
       manage_housekeeping:       { label: 'Upravljaj domaćinstvom', desc: 'Može kreirati i zatvarati zadatke' },
       view_revenue:              { label: 'Vidi prihode',           desc: 'Pristup revenue metrici hotela' },
+      manage_hotel_settings:     { label: 'Podešavanja hotela',     desc: 'Cjenovnici, online booking, sajt i naplata — namjerno van svih preseta rola' },
     }
   },
 

@@ -155,29 +155,35 @@ export const MODULES = [
     path: '/admin/hotel',
     active: true,
     addonId: 'hotel_core',
-    perm: null,
+    // Do sada perm:null — pa je SVAKI zaposleni u hotel tenantu dobijao cijeli
+    // hotelski modul, uključujući cjenovnike i ekran za kredencijale naplate.
+    // Katalog permisija (lib/permissions.js) sve ovo već ima i preseti rola ih
+    // nose; falilo je samo da model bude povezan s njima.
+    perm: 'view_rooms',
     interactive: {
       labelKey: 'segHotelInteractive',
       links: [
-        { labelKey: 'navFrontDesk',   icon: '🛎️', path: '/admin/hotel/frontdesk' },
-        { labelKey: 'navReservations', icon: '📅', path: '/admin/hotel/reservations' },
-        { labelKey: 'navRooms',        icon: '🛏️', path: '/admin/hotel/rooms' },
-        { labelKey: 'navHousekeeping', icon: '🧹', path: '/admin/hotel/housekeeping' },
-        { labelKey: 'navMinibar',     icon: '🥤', path: '/admin/hotel/minibar' },
-        { labelKey: 'navBreakfast',     icon: '🍳', path: '/admin/hotel/breakfast' },
-        { labelKey: 'navNightAudit', icon: '🌙', path: '/admin/hotel/night-audit' },
+        { labelKey: 'navFrontDesk',   icon: '🛎️', path: '/admin/hotel/frontdesk',    perm: 'checkin_checkout' },
+        { labelKey: 'navReservations', icon: '📅', path: '/admin/hotel/reservations', perm: 'view_reservations_hotel' },
+        { labelKey: 'navRooms',        icon: '🛏️', path: '/admin/hotel/rooms',        perm: 'view_rooms' },
+        { labelKey: 'navHousekeeping', icon: '🧹', path: '/admin/hotel/housekeeping', perm: 'view_housekeeping' },
+        { labelKey: 'navMinibar',     icon: '🥤', path: '/admin/hotel/minibar',      perm: 'manage_folio' },
+        { labelKey: 'navBreakfast',     icon: '🍳', path: '/admin/hotel/breakfast',    perm: 'view_reservations_hotel' },
+        { labelKey: 'navNightAudit', icon: '🌙', path: '/admin/hotel/night-audit',  perm: 'view_revenue' },
       ],
     },
     admin: {
       labelKey: 'segHotelAdmin',
       links: [
-        { labelKey: 'navDashboard',             icon: '📊', path: '/admin/hotel',                   exact: true },
-        { labelKey: 'navRevenue', icon: '💹', path: '/admin/hotel/revenue' },
-        { labelKey: 'navRoomTypes',           icon: '🪑', path: '/admin/hotel/room-types' },
-        { labelKey: 'navRatePlans',      icon: '🏷️', path: '/admin/hotel/rate-plans' },
-        { labelKey: 'navOnlineBooking',        icon: '🔗', path: '/admin/hotel/booking-settings' },
-        { labelKey: 'navPayments',              icon: '💳', path: '/admin/hotel/payment' },
-        { labelKey: 'navHotelSite',           icon: '🌐', path: '/admin/hotel/landing' },
+        { labelKey: 'navDashboard',             icon: '📊', path: '/admin/hotel',                   exact: true, perm: 'view_rooms' },
+        { labelKey: 'navRevenue', icon: '💹', path: '/admin/hotel/revenue',          perm: 'view_revenue' },
+        { labelKey: 'navRoomTypes',           icon: '🪑', path: '/admin/hotel/room-types',       perm: 'manage_rooms' },
+        // Konfiguracija koja dira novac i javni nastup — manage_hotel_settings
+        // NIJE ni u jednom presetu role, pa je po defaultu samo vlasnik/superadmin.
+        { labelKey: 'navRatePlans',      icon: '🏷️', path: '/admin/hotel/rate-plans',       perm: 'manage_hotel_settings' },
+        { labelKey: 'navOnlineBooking',        icon: '🔗', path: '/admin/hotel/booking-settings', perm: 'manage_hotel_settings' },
+        { labelKey: 'navPayments',              icon: '💳', path: '/admin/hotel/payment',           perm: 'manage_hotel_settings' },
+        { labelKey: 'navHotelSite',           icon: '🌐', path: '/admin/hotel/landing',           perm: 'manage_hotel_settings' },
       ],
     },
   },
@@ -189,25 +195,25 @@ export const MODULES = [
     path: '/admin/spa',
     active: true,
     addonId: 'spa_wellness',
-    perm: null,
+    perm: 'view_appointments',
     interactive: {
       labelKey: 'segSpaInteractive',
       links: [
-        { labelKey: 'navCalendar',    icon: '📅', path: '/admin/spa/calendar' },
-        { labelKey: 'navAppointments',     icon: '🗓️', path: '/admin/spa/appointments' },
+        { labelKey: 'navCalendar',    icon: '📅', path: '/admin/spa/calendar',     perm: 'view_appointments' },
+        { labelKey: 'navAppointments',     icon: '🗓️', path: '/admin/spa/appointments', perm: 'view_appointments' },
       ],
     },
     admin: {
       labelKey: 'segSpaAdmin',
       links: [
-        { labelKey: 'navDashboard',   icon: '📊', path: '/admin/spa',              exact: true },
-        { labelKey: 'navTreatments',    icon: '💆', path: '/admin/spa/services' },
-        { labelKey: 'navTherapists',   icon: '👤', path: '/admin/spa/therapists' },
-        { labelKey: 'navCabins',      icon: '🚪', path: '/admin/spa/rooms' },
-        { labelKey: 'navRetail',      icon: '🛍️', path: '/admin/spa/retail' },
-        { labelKey: 'navPackages',      icon: '🎁', path: '/admin/spa/packages' },
-        { labelKey: 'navAnalytics',   icon: '📊', path: '/admin/spa/analytics' },
-        { labelKey: 'navSettings',    icon: '⚙️', path: '/admin/spa/settings' },
+        { labelKey: 'navDashboard',   icon: '📊', path: '/admin/spa',              exact: true, perm: 'view_appointments' },
+        { labelKey: 'navTreatments',    icon: '💆', path: '/admin/spa/services',    perm: 'view_spa_services' },
+        { labelKey: 'navTherapists',   icon: '👤', path: '/admin/spa/therapists',  perm: 'view_therapists' },
+        { labelKey: 'navCabins',      icon: '🚪', path: '/admin/spa/rooms',       perm: 'manage_spa_services' },
+        { labelKey: 'navRetail',      icon: '🛍️', path: '/admin/spa/retail',      perm: 'manage_spa_services' },
+        { labelKey: 'navPackages',      icon: '🎁', path: '/admin/spa/packages',    perm: 'manage_spa_services' },
+        { labelKey: 'navAnalytics',   icon: '📊', path: '/admin/spa/analytics',   perm: 'view_spa_analytics' },
+        { labelKey: 'navSettings',    icon: '⚙️', path: '/admin/spa/settings',    perm: 'manage_spa_services' },
       ],
     },
   },
@@ -338,15 +344,15 @@ export const MODULES = [
 // 62px po stavci i duže labele se lome — zato tvrdi limit, ne „koliko stane".
 const BOTTOM_NAV_OPS = [
   { path: '/admin/orders',             labelKey: 'navOrders',       icon: '🧾',   vertical: 'restaurant', perm: 'view_orders' },
-  { path: '/admin/hotel/frontdesk',    labelKey: 'navFrontDesk',    icon: '🛎️',  vertical: 'hotel',      addon: 'hotel_core' },
-  { path: '/admin/hotel/housekeeping', labelKey: 'navHousekeeping', icon: '🧹',   vertical: 'hotel',      addon: 'hotel_core' },
+  { path: '/admin/hotel/frontdesk',    labelKey: 'navFrontDesk',    icon: '🛎️',  vertical: 'hotel',      addon: 'hotel_core', perm: 'checkin_checkout' },
+  { path: '/admin/hotel/housekeeping', labelKey: 'navHousekeeping', icon: '🧹',   vertical: 'hotel',      addon: 'hotel_core', perm: 'view_housekeeping' },
   { path: '/admin/waiter',             labelKey: 'navWaiterReq',    icon: '🔔',   vertical: 'restaurant', perm: 'view_waiter_req' },
   { path: '/admin/kitchen',            labelKey: 'navKitchen',      icon: '🧑‍🍳', vertical: 'restaurant', perm: 'view_kitchen_orders' },
   { path: '/admin/rental/bookings',    labelKey: 'rbTitle',         icon: '🧾',   vertical: 'rental',     addon: 'rental_core' },
   // vertical:'hotel' je OBAVEZAN uz addon: dok je beta_free_mode ON, hasAddon()
   // propušta sve, pa bi restoran-only tenant bez ovoga dobio spa kalendar u traci.
   // Prekidač modula spa ionako svrstava pod hotel vertikalu — ovdje je bio raskorak.
-  { path: '/admin/spa/calendar',       labelKey: 'navCalendar',     icon: '📅',   vertical: 'hotel',      addon: 'spa_wellness' },
+  { path: '/admin/spa/calendar',       labelKey: 'navCalendar',     icon: '📅',   vertical: 'hotel',      addon: 'spa_wellness', perm: 'view_appointments' },
   { path: '/admin/tables/view',        labelKey: 'navTablesView',   icon: '🪑',   vertical: 'restaurant', perm: 'view_tables' },
 ]
 
